@@ -743,6 +743,48 @@ sup{font-size:.55em;vertical-align:super;line-height:0}
 .arr span{display:inline-grid;place-items:center;width:100%;height:100%}
 .zpal button{color:var(--ink)}
 
+/* ===== v4 : jeu des différences ===== */
+.diffs{display:grid;grid-template-columns:auto auto;justify-content:center;gap:12px;margin:0 auto;align-items:start}
+.diffs.col{grid-template-columns:auto;gap:10px}
+.dimg{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);touch-action:manipulation;cursor:crosshair;line-height:0;background:#000}
+.dimg canvas{width:100%;height:auto;display:block}
+.dmark{position:absolute;border:3px solid #22E39B;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 14px #22E39B;pointer-events:none;animation:dpop .35s ease-out}
+.dmark.miss{border-color:#FF9F1C;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 14px #FF9F1C}
+.dx{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;animation:dfade .7s ease-out forwards}
+.dx::before,.dx::after{content:"";position:absolute;left:13px;top:0;width:4px;height:30px;border-radius:2px;background:#FF4D5E;transform:rotate(45deg)}
+.dx::after{transform:rotate(-45deg)}
+.dsrc{text-align:center;opacity:.65;margin:.6rem 0 0;color:#fff}
+.g-hud .hbtn{background:rgba(255,255,255,.16);border:0;border-radius:10px;padding:2px 8px;font-size:1rem;cursor:pointer;color:inherit}
+.g-hud .warn{color:#FFB4A8;font-weight:700}
+@keyframes dpop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes dfade{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.dmark,.dx{animation:none}}
+
+/* ===== v4 : « On en parle ? » ===== */
+.dtoday{display:flex;gap:16px;align-items:center;width:100%;text-align:left;border:0;cursor:pointer;padding:18px 20px;border-radius:20px;margin-bottom:16px;background:linear-gradient(135deg,var(--c,#6A4DF4),color-mix(in srgb,var(--c,#6A4DF4) 55%,#0B1A3A));color:#fff;font:inherit;box-shadow:0 10px 30px rgba(20,20,60,.18)}
+.dtoday .e{font-size:2.6rem;line-height:1}
+.dtoday small{display:block;opacity:.8;font-size:.8rem}
+.dtoday b{display:block;font-size:1.2rem;margin:2px 0 4px}
+.dtoday span span{opacity:.92}
+.dh{margin:22px 0 10px;font-size:1.05rem}
+.disc{display:grid;gap:12px;max-width:720px}
+.disc .card p{margin-top:6px;line-height:1.55}
+.dverse{border-left:5px solid #C9A227}
+.dq{margin:8px 0 0 1.2em;display:grid;gap:6px;line-height:1.5}
+.disc .acts{display:flex;gap:10px;flex-wrap:wrap}
+.dkids{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.dkid{padding:12px 14px;border-radius:14px;background:var(--soft,#F3F1FA)}
+.ddet{border-top:1px solid var(--line,#E6E3F0);padding:8px 0}
+.ddet summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:600;list-style:none}
+.ddet summary::-webkit-details-marker{display:none}
+.ddet summary::before{content:"▸";display:inline-block;margin-right:6px;transition:transform .2s}
+.ddet[open] summary::before{transform:rotate(90deg)}
+.ddet summary>span:first-child{flex:1}
+.ddet p{margin-top:6px}
+.dwho{display:flex;gap:4px}
+.dwho i{font-style:normal;font-size:.75rem;padding:2px 7px;border-radius:99px;background:var(--soft,#F3F1FA);color:var(--ink3)}
+.dwho i.on{background:#DDF5E8;color:#11784A}
+
 </style>
 </head>
 <body>
@@ -2392,7 +2434,7 @@ const REUNIONS = [['Semaine du 30 novembre : Ézéchiel 1-2, Jephté et sa fille
   tool('x-passeport', C, 'Pays', '', 'Mon passeport', 'Un tampon par pays visité : Algérie, Chine, Italie, Togo, Corée, Maurice…', 'cartes/pays');
   sk('w-capitales', C, 'Pays', 'CE2', 'Les capitales', () => { const p = pick(PAYS.filter(x => x.id !== 'monaco')); return M(`Quelle est la capitale ${p.de} ?`, [p.cap, ...sample(PAYS.filter(x => x.cap !== p.cap).map(x => x.cap), 3)], { v: V.big(p.e) }); });
   sk('w-drapeaux', C, 'Pays', 'CE2', 'Les drapeaux', () => { const p = pick(PAYS); return M('À quel pays appartient ce drapeau ?', [p.n, ...sample(PAYS.filter(x => x.id !== p.id && !(p.id === 'monaco' && x.id === 'pologne')).map(x => x.n), 3)], { v: `<div style="font-size:5.5rem;line-height:1">${p.e}</div>` }); });
-  sk('w-bonjour', C, 'Pays', 'CE2', 'Dire bonjour autour du monde', () => { const ps = sample(PAYS.filter(p => !['france', 'monaco', 'congo'].includes(p.id)), 4); return { t: 'match', p: 'Relie chaque salut à son pays.', pairs: ps.map(p => [p.hello, `${p.e} ${p.n}`]) }; }, { n: 5 });
+  sk('w-bonjour', C, 'Pays', 'CE2', 'Dire bonjour autour du monde', () => { const seen = new Set(), ps = shuffle(PAYS.filter(p => !['france', 'monaco', 'congo', 'canada'].includes(p.id))).filter(p => !seen.has(p.hello) && seen.add(p.hello)).slice(0, 4); return { t: 'match', p: 'Relie chaque salut à son pays.', pairs: ps.map(p => [p.hello, `${p.e} ${p.n}`]) }; }, { n: 5 });
   sk('w-continents', C, 'Pays', 'CE2', 'Pays et continents', () => { const p = pick(PAYS), cs = ['Europe', 'Afrique', 'Asie', 'Amérique', 'Océanie']; return M(`Sur quel continent se trouve ${p.id === 'usa' ? 'les États-Unis' : p.n} ? ${p.e}`, cs, { fix: 1, a: cs.indexOf(p.cont) }); });
   sk('w-reperes', C, 'Se repérer', 'CE2', 'Cartes, océans, France', bank(['Lequel n’est pas un continent ?|l’Arctique|l’Afrique|l’Océanie', 'Quel est le plus grand océan ?|l’océan Pacifique|l’océan Atlantique|l’océan Indien', 'Dans quel océan se trouve l’île Maurice ?|l’océan Indien|l’océan Atlantique|l’océan Pacifique', 'Sur une carte, le nord est le plus souvent…|en haut|en bas|à gauche', 'Le soleil se lève…|à l’est|à l’ouest|au nord', 'Quelle ligne imaginaire partage la Terre en deux hémisphères ?|l’équateur|le méridien de Paris|le tropique du Cancer', 'Sur quel continent se trouvent le Togo, le Ghana et le Congo ?|l’Afrique|l’Asie|l’Amérique', 'Sur quel continent se trouvent la Chine, le Japon et la Corée du Sud ?|l’Asie|l’Europe|l’Océanie', 'Quel est le plus long fleuve de France ?|la Loire|la Seine|le Rhône', 'Quel fleuve traverse Paris ?|la Seine|la Loire|la Garonne', 'Quelle est la plus haute montagne de France ?|le mont Blanc|le puy de Dôme|le mont Ventoux', 'Quelle mer borde le sud de la France ?|la mer Méditerranée|la mer du Nord|la mer Noire', 'Quelle chaîne de montagnes sépare la France de l’Espagne ?|les Pyrénées|les Alpes|le Jura', 'Quel est le plus grand désert chaud du monde ?|le Sahara|le Gobi|le Kalahari', 'Quel fleuve d’Afrique est le plus long ?|le Nil|le Congo|le Niger', 'Quel océan sépare l’Europe de l’Amérique ?|l’océan Atlantique|l’océan Indien|l’océan Pacifique']));
   /* fuseaux horaires */
@@ -2948,6 +2990,304 @@ PAYS.push(
 DECKS.pays.cards.push(...PAYS.slice(-2).map(p => `${p.id}|${p.e}|${p.n}|Capitale : ${p.cap}. Continent : ${p.cont}. Pour saluer, on dit « ${p.hello} ». ${p.a}|${p.b}|${p.q}`));
 
 /* =========================================================
+   RÉVEILLEZ-VOUS ! ET APPRENONS EN FAMILLE
+   Concepts tirés des numéros de 2011 de Réveillez-vous !, des « Mes fiches
+   bibliques », de « La terre et ses habitants » et des fiches pour les jeunes.
+   - nouvelles cartes : création (9), personnages bibliques (6), pays (13)
+   - nouveaux quiz : sciences, corps, santé, monde, Bible, argent, petits
+   - « On en parle ? » : des sujets de discussion selon l'âge, qui relient
+     ce qu'on apprend en cours et ce que dit la Bible
+   ========================================================= */
+const RV = 'Réveillez-vous !';
+
+/* ---------- 1. cartes de la création (série « Hasard ou conception ? ») ---------- */
+DECKS.creation.cards.push(
+  'retine|👁️|La rétine de l’œil|Au fond de ton œil, la rétine contient environ 120 millions de cellules qui captent la lumière. Elles sont placées derrière d’autres couches de cellules. Des chercheurs ont découvert que ces couches guident la lumière comme de minuscules fibres optiques et rendent l’image plus nette.|Ce que certains prenaient pour une erreur de fabrication se révèle une conception très astucieuse.|Que font les couches de cellules placées devant la rétine ?|elles guident la lumière comme des fibres optiques|elles bloquent la lumière|elles ne servent à rien',
+  'flagelle|⚙️|Le moteur de la bactérie|Certaines bactéries nagent grâce à un long fouet qui tourne, le flagelle. À sa base se trouve un vrai moteur rotatif, fait d’une quarantaine de pièces. Il peut tourner de 6 000 à 17 000 tours par minute, et il s’assemble tout seul en une vingtaine de minutes.|Les chercheurs qui fabriquent de minuscules machines rêvent d’un moteur aussi petit et aussi efficace.|Qu’y a-t-il à la base du flagelle ?|un moteur rotatif|une petite bouche|un œil',
+  'guepe|🐝|La tarière de la guêpe perce-bois|Pour pondre dans le bois, cette guêpe a une sorte de foret très fin fait de deux pièces. Elles avancent l’une après l’autre en s’accrochant au bois avec de petites dents. Ainsi, la guêpe perce sans pousser fort et sans que son outil plie.|Des chercheurs s’en inspirent pour des sondes de chirurgie qui avancent doucement dans le cerveau sans l’abîmer.|Combien de pièces avancent à tour de rôle dans l’outil de la guêpe ?|2|1|10',
+  'vermarin|🪸|La colle du ver marin|Un petit ver de mer construit son tube en collant des grains de sable et des morceaux de coquillage… sous l’eau ! Sa colle prend très vite, alors que la plupart de nos colles ne tiennent pas quand c’est mouillé.|Des chercheurs ont mis au point une colle inspirée de ce ver pour réparer de petits os cassés.|Qu’a de spécial la colle du ver marin ?|elle colle sous l’eau|elle brille dans le noir|elle sent la fraise',
+  'blinde|🐚|L’escargot à armure|Au fond de l’océan Indien, à plus de 2 000 mètres, près de sources d’eau brûlante, vit un escargot de mer à la coquille blindée. Elle a trois couches : dehors, une couche qui contient du fer ; au milieu, une couche souple qui amortit les chocs ; dedans, une couche très dure.|Les fabricants de casques et de protections étudient cette armure en trois couches.|Combien de couches a la coquille de l’escargot à armure ?|3|1|7',
+  'lard|🐬|Le lard du dauphin|Sous sa peau, le dauphin a une épaisse couche de graisse renforcée de fibres, qui agit comme un ressort. Elle le garde au chaud, l’aide à flotter et lui rend de l’énergie à chaque coup de queue. Il peut nager à environ 40 km/h.|Ces fibres intéressent ceux qui conçoivent des matériaux souples et résistants.|À quoi sert le lard du dauphin ?|à garder la chaleur et à mieux nager|à respirer sous l’eau|à voir dans le noir',
+  'coquille|🥚|La coquille de l’œuf|Une coquille d’œuf est assez solide pour supporter la poule qui couve, mais assez fragile pour que le poussin la casse. Elle est percée de milliers de pores invisibles, jusqu’à 8 000, qui laissent entrer l’air et sortir l’humidité.|On l’appelle parfois l’emballage miracle : elle protège, laisse respirer, puis s’ouvre au bon moment.|À quoi servent les minuscules trous de la coquille ?|à laisser respirer le poussin|à faire entrer la pluie|à rien du tout',
+  'oursin|🦔|Les dents de l’oursin|L’oursin a cinq dents qui grattent la roche toute sa vie. Pourtant, elles restent pointues : en s’usant, elles s’aiguisent toutes seules, et elles poussent sans arrêt depuis leur base.|Les ingénieurs aimeraient des outils de forage qui s’aiguisent d’eux-mêmes de la même façon.|Combien de dents a l’oursin ?|5|2|32',
+  'main|✋|La main humaine|Tes deux mains comptent ensemble 54 os, plus d’un quart de tous les os de ton corps. Ton pouce peut toucher chacun de tes doigts grâce à une articulation en forme de selle de cheval : tu peux saisir une aiguille ou soulever une valise.|Les robots les plus perfectionnés ont encore du mal à imiter l’adresse d’une main d’enfant.|Que permet le pouce « opposable » ?|de saisir les objets avec précision|de courir plus vite|de mieux entendre',
+);
+
+/* ---------- 2. personnages bibliques (« Mes fiches bibliques ») ---------- */
+DECKS.heros.cards.push(
+  'abel|🐑|Abel|Abel était berger, le deuxième fils d’Adam et Ève. Il a offert à Jéhovah le meilleur de son troupeau, parce qu’il avait foi. Il est le premier de la longue liste d’hommes et de femmes de foi d’Hébreux 11.|Abel a donné le meilleur à Jéhovah. Que peux-tu lui offrir de beau, toi ?|Quel métier avait Abel ?|berger|pêcheur|charpentier',
+  'josue|🎺|Josué|Josué a suivi Moïse pendant des années. Quand il a conduit Israël, les murailles de Jéricho sont tombées après sept jours de marche autour de la ville. À la fin de sa vie, il a déclaré que lui et sa famille serviraient Jéhovah (Josué 24:15). Son nom veut dire « Jéhovah est salut ».|Josué a choisi de servir Jéhovah avec sa famille. Que fait ta famille ensemble pour Jéhovah ?|Pendant combien de jours Israël a-t-il marché autour de Jéricho ?|7|3|40',
+  'salomon|👑|Salomon|Quand Jéhovah lui a proposé de lui donner ce qu’il voulait, le jeune roi Salomon a demandé un cœur obéissant et sage pour bien diriger son peuple. Il a prononcé 3 000 proverbes et composé 1 005 chants. Mais plus tard, il s’est laissé éloigner de Jéhovah.|Si Jéhovah te disait « Demande ce que tu veux », que demanderais-tu ?|Qu’a demandé Salomon à Jéhovah ?|un cœur sage|beaucoup d’or|une grande armée',
+  'ezechias|🛡️|Ézéchias|Devenu roi de Juda à 25 ans, Ézéchias a détruit les idoles et fait confiance à Jéhovah. Quand l’armée d’Assyrie a menacé Jérusalem, il a prié, et un ange a abattu 185 000 soldats ennemis. Malade, il a prié encore, et Jéhovah a prolongé sa vie de 15 ans.|Ézéchias priait quand il avait peur. Quand as-tu besoin de prier, toi ?|De combien d’années Jéhovah a-t-il prolongé la vie d’Ézéchias ?|15|5|100',
+  'isaie|📜|Isaïe|Quand Jéhovah a demandé qui il pourrait envoyer, Isaïe a répondu tout de suite : « Me voici ! Envoie-moi. » (Isaïe 6:8). Prophète vers 700 avant notre ère, il a annoncé beaucoup de choses sur le Messie, longtemps à l’avance.|Isaïe était volontaire. Pour quoi pourrais-tu dire « Me voici ! » à la maison ou à la réunion ?|Qu’a répondu Isaïe quand Jéhovah a demandé qui il enverrait ?|Me voici ! Envoie-moi.|Pas moi, je suis trop occupé.|Je vais réfléchir.',
+  'jeremie|🔥|Jérémie|Jérémie se trouvait trop jeune pour parler au peuple, mais Jéhovah lui a promis d’être avec lui (Jérémie 1:6-8). Même quand on se moquait de lui, le message de Dieu brûlait dans son cœur comme un feu qu’il ne pouvait pas retenir. On lui attribue quatre livres de la Bible.|Te sens-tu parfois trop jeune pour parler de Jéhovah ? Que te dirait Jérémie ?|Combien de livres de la Bible attribue-t-on à Jérémie ?|4|1|12',
+);
+
+/* ---------- 3. pays (« La terre et ses habitants » et articles du monde) ---------- */
+const PAYS3 = [
+  { id: 'malawi', e: '🇲🇼', n: 'Malawi', de: 'du Malawi', cap: 'Lilongwe', cont: 'Afrique', hello: 'Moni', tz: 'Africa/Blantyre', off: 0, a: 'On le surnomme « le cœur chaleureux de l’Afrique », pour l’accueil de ses habitants.', b: 'Le lac Malawi abrite plus d’espèces de poissons que n’importe quel autre lac du monde.', q: 'Quel est le surnom du Malawi ?|le cœur chaleureux de l’Afrique|le pays du soleil levant|le toit du monde' },
+  { id: 'belize', e: '🇧🇿', n: 'Belize', de: 'du Belize', cap: 'Belmopan', cont: 'Amérique', hello: 'Hello', tz: 'America/Belize', off: 0, a: 'C’est le seul pays d’Amérique centrale dont la langue officielle est l’anglais.', b: 'Au large de ses côtes s’étend l’une des plus grandes barrières de corail du monde.', q: 'Quelle est la langue officielle du Belize ?|l’anglais|l’espagnol|le portugais' },
+  { id: 'royaumeuni', e: '🇬🇧', n: 'Royaume-Uni', de: 'du Royaume-Uni', cap: 'Londres', cont: 'Europe', hello: 'Hello', tz: 'Europe/London', off: 0, a: 'Il réunit quatre nations : l’Angleterre, l’Écosse, le pays de Galles et l’Irlande du Nord.', b: 'Big Ben est le surnom de la grosse cloche de la tour de l’horloge, à Londres.', q: 'Combien de nations forment le Royaume-Uni ?|4|2|7' },
+  { id: 'chili', e: '🇨🇱', n: 'Chili', de: 'du Chili', cap: 'Santiago', cont: 'Amérique', hello: 'Hola', tz: 'America/Santiago', off: 0, a: 'C’est un pays tout en longueur : plus de 4 000 km du nord au sud, mais environ 180 km de large.', b: 'Le désert d’Atacama, au nord, est l’un des endroits les plus secs de la planète.', q: 'Quelle forme a le Chili sur la carte ?|très long et étroit|rond|carré' },
+  { id: 'fidji', e: '🇫🇯', n: 'Fidji', de: 'des Fidji', cap: 'Suva', cont: 'Océanie', hello: 'Bula', tz: 'Pacific/Fiji', off: 0, a: 'Le pays compte plus de 300 îles dans l’océan Pacifique.', b: 'Pour dire bonjour, on lance un joyeux « Bula ! ».', q: 'Comment dit-on bonjour aux Fidji ?|Bula|Ciao|Jambo' },
+  { id: 'canada', e: '🇨🇦', n: 'Canada', de: 'du Canada', cap: 'Ottawa', cont: 'Amérique', hello: 'Bonjour / Hello', tz: 'America/Toronto', off: 0, a: 'C’est le deuxième plus grand pays du monde.', b: 'On y parle français et anglais. Une feuille d’érable orne son drapeau.', q: 'Quelle feuille est sur le drapeau du Canada ?|l’érable|le chêne|le palmier' },
+  { id: 'nigeria', e: '🇳🇬', n: 'Nigeria', de: 'du Nigeria', cap: 'Abuja', cont: 'Afrique', hello: 'Sannu', tz: 'Africa/Lagos', off: 0, a: 'C’est le pays le plus peuplé d’Afrique.', b: 'On y parle plus de 500 langues !', q: 'Quel est le pays le plus peuplé d’Afrique ?|le Nigeria|le Maroc|le Togo' },
+  { id: 'ouganda', e: '🇺🇬', n: 'Ouganda', de: 'de l’Ouganda', cap: 'Kampala', cont: 'Afrique', hello: 'Oli otya', tz: 'Africa/Kampala', off: 0, a: 'Aux chutes de Murchison, tout le Nil se faufile dans une gorge de quelques mètres de large avant de plonger.', b: 'Le lac Victoria, d’où sort le Nil, est le plus grand lac d’Afrique.', q: 'Quel grand fleuve traverse l’Ouganda ?|le Nil|l’Amazone|le Mississippi' },
+  { id: 'tanzanie', e: '🇹🇿', n: 'Tanzanie', de: 'de la Tanzanie', cap: 'Dodoma', cont: 'Afrique', hello: 'Jambo', tz: 'Africa/Dar_es_Salaam', off: 0, a: 'Le Kilimandjaro, le plus haut sommet d’Afrique, s’y dresse.', b: 'Le peintre Edward Saidi Tingatinga a lancé un style de peinture plein d’animaux aux couleurs vives : l’art tingatinga.', q: 'Quel est le plus haut sommet d’Afrique ?|le Kilimandjaro|le mont Blanc|l’Everest' },
+  { id: 'benin', e: '🇧🇯', n: 'Bénin', de: 'du Bénin', cap: 'Porto-Novo', cont: 'Afrique', hello: 'Kwabo', tz: 'Africa/Porto-Novo', off: 0, a: 'À Ouidah, la route des esclaves mène à une porte face à l’océan, en souvenir des millions d’Africains déportés.', b: 'Le Bénin est le voisin du Togo, à l’est.', q: 'Quel pays voisin du Bénin connais-tu déjà ?|le Togo|le Japon|le Chili' },
+  { id: 'kirghizistan', e: '🇰🇬', n: 'Kirghizistan', de: 'du Kirghizistan', cap: 'Bichkek', cont: 'Asie', hello: 'Salam', tz: 'Asia/Bishkek', off: 0, a: 'L’été, les bergers montent leurs troupeaux dans les alpages, jusqu’à 3 000 mètres d’altitude.', b: 'Le grand lac Issyk-Koul, entouré de montagnes, ne gèle presque jamais.', q: 'Où les bergers kirghizes emmènent-ils leurs moutons en été ?|dans les alpages|à la plage|en ville' },
+  { id: 'turquie', e: '🇹🇷', n: 'Turquie', de: 'de la Turquie', cap: 'Ankara', cont: 'Asie', hello: 'Merhaba', tz: 'Europe/Istanbul', off: 0, a: 'À Istanbul, des nichoirs en forme de petits palais, avec balcons et mangeoires, décorent les façades depuis le XVe siècle.', b: 'Istanbul est à cheval sur deux continents : l’Europe et l’Asie.', q: 'Sur combien de continents s’étend la ville d’Istanbul ?|2|1|3' },
+  { id: 'maroc', e: '🇲🇦', n: 'Maroc', de: 'du Maroc', cap: 'Rabat', cont: 'Afrique', hello: 'Salam', tz: 'Africa/Casablanca', off: 0, a: 'En 1325, Ibn Battuta quitte Tanger pour un voyage de près de 30 ans : environ 120 000 km, jusqu’en Chine et au Mali !', b: 'On y trouve à la fois le désert du Sahara et les montagnes de l’Atlas.', q: 'Quel grand voyageur est parti de Tanger ?|Ibn Battuta|Christophe Colomb|Marco Polo' },
+];
+PAYS.push(...PAYS3);
+DECKS.pays.cards.push(...PAYS3.map(p => `${p.id}|${p.e}|${p.n}|Capitale : ${p.cap}. Continent : ${p.cont}. Pour saluer, on dit « ${p.hello} ». ${p.a}|${p.b}|${p.q}`));
+if (SK['x-creation']) SK['x-creation'].d = `${DECKS.creation.cards.length} cartes à gagner : la langue du chat, la rétine de l’œil, l’escargot à armure, le fil de l’araignée…`;
+if (SK['x-heros']) SK['x-heros'].d = `${DECKS.heros.cards.length} personnages, d’Abel à Timothée. Que peux-tu imiter ?`;
+if (SK['x-passeport']) SK['x-passeport'].d = `${PAYS.length} pays à tamponner : Togo, Corée, Maurice, Fidji, Chili, Canada, Malawi…`;
+
+/* ---------- 4. une nouvelle fiche de réflexion ---------- */
+FICHES.push({ id: 'photos', e: '📸', t: 'Avant de partager une photo', link: JWF, lvl: 'CM2', intro: 'Une photo partagée peut être vue par beaucoup de monde, et longtemps. Elle raconte quelque chose de toi : c’est ta réputation.', steps: [
+  ['c', 'Avant de partager une photo, je me demande :', ['est-ce que j’aimerais que mes parents la voient ?', 'la personne sur la photo est-elle d’accord ?', 'qu’est-ce qu’elle dit de moi ?', 'pourrais-je la regretter plus tard ?']],
+  ['t', 'Un futur patron regarde tes photos. Que penserait-il de toi ?', 'Il penserait que…'],
+  ['c', 'Sur une photo, un garçon saute d’un toit pour s’amuser. On peut penser qu’il est :', ['courageux', 'inconscient', 'l’un ou l’autre, selon qui regarde']],
+  ['t', 'Trois règles que je veux suivre pour mes photos :', '1. … 2. … 3. …'],
+  ['c', 'D’après Proverbes 22:1, une bonne réputation vaut mieux que…', ['de grandes richesses', 'beaucoup d’abonnés', 'une belle photo']]] });
+tool('x-fiche-photos', 'coeur', 'Mes fiches de réflexion', 'CM2', 'Avant de partager une photo', 'Une photo raconte quelque chose de toi : c’est ta réputation.', 'fiche/photos');
+
+/* ---------- 5. les quiz ---------- */
+sk('v-conception', 'sciences', 'Hasard ou conception ?', 'CE1', 'Hasard ou conception ?', bank([
+  'Combien de couches a la coquille de l’escargot à armure ?|3|1|10||Une couche avec du fer, une couche souple, une couche très dure : une vraie armure.',
+  'Qu’est-ce qui fait tourner le flagelle d’une bactérie ?|un minuscule moteur rotatif|un muscle|le courant de l’eau||Ce moteur compte une quarantaine de pièces et s’assemble tout seul.',
+  'Comment la tortue caouane retrouve-t-elle la plage où elle est née ?|elle se guide avec le champ magnétique de la Terre|elle suit les bateaux|elle suit les autres tortues||Elle porte en elle une sorte de carte magnétique, même après des milliers de kilomètres.',
+  'Que copient des chercheurs à partir de la colle du ver marin ?|une colle pour réparer les os|une peinture|un chewing-gum||Elle a l’avantage de coller même quand c’est mouillé, comme à l’intérieur du corps.',
+  'Comment la guêpe perce-bois perce-t-elle le bois ?|deux pièces avancent à tour de rôle|elle mâche le bois|elle le fait fondre||On s’en inspire pour des sondes de chirurgie très fines.',
+  'Pourquoi les dents de l’oursin restent-elles pointues ?|elles s’aiguisent en s’usant|il les lime chaque soir|elles ne servent jamais||En plus, elles poussent sans arrêt depuis leur base.',
+  'Combien de pores une coquille d’œuf peut-elle avoir ?|jusqu’à 8 000|aucun|3||Ces trous minuscules laissent passer l’air dont le poussin a besoin.',
+  'Que fait la couche de lard « à ressort » du dauphin ?|elle l’aide à nager et le garde au chaud|elle le rend lumineux|elle lui sert d’oreille||Grâce à elle, il peut nager à environ 40 km/h.',
+  'Qu’ont découvert les chercheurs sur les couches placées devant la rétine ?|elles guident la lumière comme des fibres optiques|elles bloquent toute la lumière|elles ne servent à rien||Ce qu’on prenait pour un défaut est en fait une bonne conception.',
+  'Quand des ingénieurs copient une idée de la nature, comment appelle-t-on cela ?|le biomimétisme|le camouflage|le recyclage||« Bio » veut dire la vie, « mimétisme » veut dire imiter.',
+  'D’après Romains 1:20, qu’est-ce qui nous aide à voir les qualités de Dieu ?|les choses qu’il a créées|les nuages seulement|les films||Plus on observe la création, plus on découvre l’intelligence de son Créateur.',
+  'D’après Hébreux 3:4, une maison est construite par quelqu’un. Et toutes choses ?|par Dieu|par hasard|par les humains||Une maison ne se construit pas toute seule. Une fourmi encore moins !',
+]), { n: 8, intro: `<p>Des scientifiques étudient les merveilles de la nature et essaient de les copier. D’après la série « Hasard ou conception ? » de ${RV}</p>` });
+
+sk('v-corps', 'sciences', 'Merveilles de ton corps', 'CE1', 'Tes mains, tes yeux, ton sommeil', bank([
+  'Combien d’os comptent tes deux mains ensemble ?|54|10|206||Plus d’un quart des 206 os de ton corps !',
+  'Grâce à quoi ton pouce peut-il toucher tous tes autres doigts ?|une articulation en forme de selle|un aimant|un élastique||On dit que le pouce est « opposable ».',
+  'Que fait ton cerveau pendant que tu dors ?|il range ce que tu as appris et se répare|il s’éteint complètement|rien du tout||Dormir, c’est aussi apprendre !',
+  'Combien dure environ un cycle de sommeil ?|de 60 à 90 minutes|5 minutes|une journée||Chaque nuit, on enchaîne plusieurs cycles.',
+  'Comment appelle-t-on un endormissement de quelques secondes quand on manque de sommeil ?|un microsommeil|un rêve éveillé|une sieste||C’est très dangereux au volant : un conducteur fatigué doit s’arrêter.',
+  'À quoi les chercheurs comparent-ils le cerveau d’un bébé ?|à une machine à apprendre très puissante|à une éponge vide|à un ordinateur éteint||Les bébés apprennent à une vitesse incroyable : d’où l’importance de leur parler et de leur lire des histoires.',
+  'Se tenir debout sur deux jambes libère…|nos mains|nos oreilles|nos dents||Avec les mains libres, on peut porter, écrire, jouer d’un instrument…',
+  'Combien de cellules captent la lumière dans ta rétine ?|environ 120 millions|environ 100|environ 1 000||Ce sont les cônes et les bâtonnets.',
+  'D’après le Psaume 139:14, comment sommes-nous faits ?|de façon merveilleuse|par hasard|à moitié||En étudiant ton corps, tu as de bonnes raisons de remercier Jéhovah.',
+]), { n: 7, intro: `<p>Tes mains, tes yeux et ton sommeil cachent de vraies merveilles. D’après ${RV}</p>` });
+
+sk('v-sante', 'coeur', 'Ma santé', '', 'Une meilleure santé en 5 leçons', bank([
+  'Quel goûter donne de l’énergie qui dure ?|une pomme et quelques noix|des bonbons|un soda||Les fruits et les noix nourrissent vraiment ; les bonbons donnent un coup de fouet puis un coup de fatigue.',
+  'Quelle est la meilleure boisson quand on a soif ?|l’eau|le soda|le sirop pur',
+  'Qu’est-ce qu’un « vrai aliment » ?|un aliment simple, proche de la nature|un aliment en sachet très coloré|un aliment plein de sucre||Plus un aliment est simple, mieux c’est.',
+  'Que devrait-on mettre surtout dans son assiette ?|des légumes, des fruits et des céréales|des frites|des gâteaux||Les végétaux devraient occuper la plus grande place.',
+  'Si bouger était un médicament, ce serait…|l’un des meilleurs remèdes|un poison|inutile||Bouger fortifie le cœur, les os et le moral.',
+  'Combien de temps un enfant devrait-il bouger chaque jour, au moins ?|une heure|cinq minutes|dix heures||Courir, danser, grimper, nager : tout compte !',
+  'Pourquoi se laver les mains avant de manger ?|pour enlever les microbes|pour avoir les mains froides|pour faire plaisir au savon||Dans la Bible, les prêtres se lavaient les mains et les pieds avant de servir (Exode 30:19).',
+  'Avant de dormir, il vaut mieux…|éteindre les écrans un moment avant|jouer à la console au lit|boire un soda||La lumière des écrans retarde l’endormissement.',
+  'Combien d’heures un enfant de ton âge devrait-il dormir ?|de 9 à 12 heures|4 heures|20 heures||Le sommeil t’aide à grandir et à apprendre.',
+  'Au magasin, pour bien manger, on choisit plutôt…|des produits frais|des plats tout prêts très salés|des bonbons en promotion',
+]), { n: 7, intro: `<p>Manger de vrais aliments, surtout des végétaux, choisir des produits frais, boire de l’eau, bouger : les cinq leçons de ${RV}</p>` });
+
+sk('v-monde', 'monde', 'Curiosités du monde', 'CE1', 'Voyages et curiosités du monde', bank([
+  'Quel grand voyageur est parti de Tanger, au Maroc, en 1325 ?|Ibn Battuta|Marco Polo|Christophe Colomb||Il a parcouru environ 120 000 km, jusqu’en Chine et au Mali.',
+  'À Istanbul, pour qui construisait-on de petits palais sur les façades ?|pour les oiseaux|pour les poupées|pour les souris||Ces nichoirs avaient parfois des balcons et des mangeoires !',
+  'Où l’horloge mécanique a-t-elle probablement été inventée, il y a plus de 900 ans ?|en Chine|en Australie|au Canada',
+  'Qu’a permis le balancier, au milieu des années 1600 ?|des horloges si précises qu’on a ajouté l’aiguille des minutes|des montres en chocolat|des horloges sans aiguilles',
+  'D’où vient le liège des bouchons ?|de l’écorce du chêne-liège|du sapin|du palmier||On l’enlève sans couper l’arbre, et l’écorce repousse en une dizaine d’années.',
+  'Quel pays produit le plus de liège au monde ?|le Portugal|la Norvège|l’Égypte||Environ la moitié du liège du monde vient du Portugal.',
+  'Où les fourmis à miel d’Australie gardent-elles leur nectar ?|dans leur ventre, qui gonfle comme un grain de raisin|dans des pots en terre|dans des fleurs||Elles servent de garde-manger vivant à toute la colonie.',
+  'Comment certains hérons attirent-ils les poissons ?|en posant un appât, comme du pain, sur l’eau|en chantant|en plongeant du haut des arbres||Ce sont de vrais pêcheurs à la ligne… sans ligne !',
+  'Que font les bergers kirghizes en été ?|ils montent les troupeaux dans les alpages|ils partent à la mer|ils dorment tout l’été',
+  'Aux chutes de Murchison, en Ouganda, quel fleuve se resserre dans une gorge étroite ?|le Nil|la Seine|l’Amazone',
+  'Qu’est-ce que l’art tingatinga, en Tanzanie ?|des peintures d’animaux aux couleurs vives|des statues de glace|des chansons',
+  'En Svanétie, en Géorgie, à quoi servaient les hautes tours de pierre près des maisons ?|à se protéger des attaques|à regarder les étoiles|à faire sécher le linge||Certaines ont environ 800 ans.',
+  'De quels instruments jouait-on dans l’Israël antique ?|harpes, lyres, trompettes et cymbales|guitares électriques|pianos||La Bible présente Youbal comme l’ancêtre de ceux qui jouent de la harpe et de la flûte (Genèse 4:21).',
+]), { n: 8, intro: `<p>Des voyages, des inventions et des coutumes du monde entier, d’après les articles de ${RV}</p>` });
+
+sk('v-puissances', 'bible', 'Un livre digne de confiance', 'CM1', 'Les sept puissances mondiales', bank([
+  'Combien de grandes puissances mondiales la Bible décrit-elle ?|7|3|12||Égypte, Assyrie, Babylone, Médo-Perse, Grèce, Rome, puis la puissance anglo-américaine.',
+  'Quelle fut la première puissance mondiale dans la Bible ?|l’Égypte|Rome|la Grèce',
+  'Quelle était la capitale de l’Assyrie ?|Ninive|Paris|Jérusalem||Jonas y a été envoyé.',
+  'Quelle était la troisième puissance mondiale ?|Babylone|Rome|la Grèce',
+  'Quel roi de Babylone est cité en Daniel 5:1 ?|Belshatsar|Pharaon|César||Longtemps, certains ont dit qu’il n’avait jamais existé. Puis on a trouvé son nom sur un cylindre d’argile.',
+  'Quelle puissance a remplacé Babylone ?|la Médo-Perse|l’Égypte|l’Assyrie',
+  'Qui a conquis un immense empire pour la Grèce ?|Alexandre le Grand|Nabuchodonosor|Moïse',
+  'Quel empire a construit la voie Appienne, empruntée par l’apôtre Paul ?|Rome|l’Égypte|l’Assyrie||Paul l’a suivie pour arriver à Rome (Actes 28:15).',
+  'Pourquoi les historiens apprécient-ils les récits de Luc ?|ils sont très précis|ils sont très courts|ils sont écrits en anglais||Luc cite des noms, des lieux et des titres que l’archéologie confirme.',
+  'Sous quel empereur romain Jean le Baptiste a-t-il commencé à prêcher ?|Tibère|Néron|Alexandre||Luc 3:1 situe ce moment dans la 15e année de son règne.',
+]), { n: 7, intro: `<p>La Bible décrit dans l’ordre sept grandes puissances mondiales, et l’histoire confirme ses détails. D’après la série « Un livre digne de foi » de ${RV}</p>` });
+
+sk('v-quisuisje', 'bible', 'Mes fiches bibliques', 'CE1', 'Qui suis-je ? Mes fiches bibliques', bank([
+  'J’ai conduit Israël autour de Jéricho, et les murailles sont tombées. Qui suis-je ?|Josué|Gédéon|Samson',
+  'J’ai continué à prier Jéhovah trois fois par jour, même quand c’était interdit. Qui suis-je ?|Daniel|Jonas|Élie',
+  'J’ai dit à ma belle-mère : « Ton Dieu sera mon Dieu. » Qui suis-je ?|Ruth|Esther|Marie',
+  'Devenue reine, j’ai risqué ma vie pour sauver mon peuple. Mon autre nom était Hadassa. Qui suis-je ?|Esther|Ruth|Débora',
+  'J’avais 100 ans à la naissance de mon fils Isaac. Qui suis-je ?|Abraham|Noé|Moïse',
+  'J’étais berger, et je suis le premier homme de foi cité dans la Bible. Qui suis-je ?|Abel|Caïn|Adam',
+  'J’ai marché sur l’eau vers Jésus, puis j’ai eu peur et j’ai commencé à couler. Qui suis-je ?|Pierre|Jean|Paul',
+  'Roi à 25 ans, j’ai prié, et un ange a abattu 185 000 soldats assyriens. Qui suis-je ?|Ézéchias|Saül|Salomon',
+  'Je me trouvais trop jeune pour être prophète, mais Jéhovah m’a dit de ne pas avoir peur. Qui suis-je ?|Jérémie|Isaïe|Élisée',
+  'J’ai demandé à Jéhovah un cœur sage plutôt que des richesses. Qui suis-je ?|Salomon|David|Ézéchias',
+  'Vendu par mes frères, je leur ai pardonné des années plus tard. Qui suis-je ?|Joseph|Benjamin|Jacob',
+  'Quand Jéhovah a demandé qui il enverrait, j’ai dit : « Me voici ! Envoie-moi. » Qui suis-je ?|Isaïe|Jonas|Pierre',
+  'Je cousais des vêtements pour les veuves. Quand je suis morte, Pierre m’a ressuscitée. Qui suis-je ?|Tabitha|Marthe|Lydie',
+  'J’ai menti pour obtenir de l’argent de Naamân, et j’ai été puni. Qui suis-je ?|Guéhazi|Élisée|Naamân',
+]), { n: 8, intro: `<p>Devine le personnage grâce à son indice. D’après les « Mes fiches bibliques » de ${RV}</p>` });
+
+sk('v-famille', 'bible', 'Apprenons en famille', '', 'Des récits à méditer', bank([
+  'Après avoir nourri la foule, qu’a demandé Jésus de faire avec les restes ?|les ramasser pour que rien ne se perde|les jeter|les donner aux oiseaux||Jean 6:12. Jésus ne gaspillait pas, même lui qui pouvait faire des miracles.',
+  'Qu’a fait la femme de Shounem pour le prophète Élisée ?|elle lui a préparé une chambre|elle l’a chassé|elle lui a vendu sa maison||2 Rois 4:8-10. Jéhovah aime ceux qui accueillent les autres (Romains 12:13).',
+  'Qu’est-il arrivé à l’orgueilleux Haman ?|son mauvais plan s’est retourné contre lui|il est devenu roi|il a gagné||Proverbes 16:18 : l’orgueil vient avant la chute.',
+  'Quand les bergers d’Abraham et de Lot se disputaient, qu’a fait Abraham ?|il a laissé Lot choisir en premier|il a chassé Lot|il s’est battu||Genèse 13:8, 9. Abraham préférait la paix plutôt qu’avoir raison.',
+  'Pourquoi tout le monde aimait-il Tabitha ?|elle faisait beaucoup de bien autour d’elle|elle était riche|elle chantait fort||Actes 9:36, 39.',
+  'Qu’est-il arrivé à Guéhazi après son mensonge ?|il a attrapé la lèpre de Naamân|il est devenu prophète|rien du tout||2 Rois 5:27. Jéhovah aime ceux qui disent la vérité (Proverbes 12:22).',
+  'D’après Proverbes 26:18, 19, celui qui trompe quelqu’un puis dit « Je plaisantais » ressemble à…|quelqu’un qui lance des flèches|un clown|un sage||Une farce peut blesser. Avant une blague, demande-toi si l’autre rira vraiment.',
+  'Salomon avait tout : palais, jardins, musique. Était-il comblé ?|non, tout cela ne le satisfaisait pas|oui, complètement|il ne savait pas||Ecclésiaste 2:11. Jésus a dit qu’on est plus heureux en donnant (Actes 20:35).',
+  'Que se lavaient les prêtres avant de servir au tabernacle ?|les mains et les pieds|les cheveux|rien||Exode 30:19-21. Jéhovah est pur et aime la propreté.',
+  'D’après le Psaume 34:7, qui protège ceux qui craignent Jéhovah ?|son ange|des soldats|des animaux',
+  'D’après Actes 20:35, qu’est-ce qui rend plus heureux ?|donner|recevoir|garder',
+]), { n: 7, intro: `<p>Des récits de la Bible pour réfléchir ensemble, d’après les pages « Apprenons en famille » de ${RV}</p>` });
+
+sk('v-argent', 'debrouille', 'Mon argent', 'CE1', 'Être économe', bank([
+  'Que veut dire « être économe » ?|ne pas dépenser plus que nécessaire|tout dépenser tout de suite|ne jamais rien acheter',
+  'Tu reçois 10 €. Que fais-tu d’abord ?|je mets une partie de côté|je dépense tout|je l’oublie dans ma poche',
+  'Avant d’acheter un jouet, quelle bonne question se poser ?|En ai-je vraiment besoin ?|Est-ce le plus cher ?|Mes amis l’ont-ils ?',
+  'D’après Proverbes 21:5, qui réussit le mieux ?|celui qui prépare ses plans avec soin|celui qui se dépêche sans réfléchir|celui qui achète tout',
+  'Ecclésiaste 7:12 dit que l’argent protège. Qu’est-ce qui protège encore mieux ?|la sagesse|la chance|un coffre-fort',
+  'Qu’est-ce qu’un budget ?|un plan de ce qu’on reçoit et de ce qu’on dépense|une sorte de gâteau|un jeu vidéo',
+  'Pour un vélo à 60 €, tu mets 5 € de côté chaque semaine. Combien de semaines te faut-il ?|12|6|60||60 ÷ 5 = 12.',
+  'Un ami te prête 3 €. Que fais-tu ?|je les lui rends comme promis|je les garde|j’attends qu’il oublie',
+  'Que peut-on faire d’une petite partie de son argent, d’après Actes 20:35 ?|en donner pour aider|la cacher|la jeter',
+  'Une publicité crie : « Achète vite, il n’en reste presque plus ! » Que fais-tu ?|je prends le temps de réfléchir|j’achète tout de suite|je supplie mes parents',
+]), { n: 7, intro: `<p>Gagner, économiser, partager : quelques sages paroles sur l’argent, d’après ${RV}</p>` });
+
+/* pour Keyina : des questions courtes, lues à voix haute */
+const GSV = (list) => () => { const [q, ...o] = pick(list).split('|'); return M(q, o.map(x => { const [e, ...w] = x.split(' '); return w.length ? `<span class="pic">${e}</span><small>${w.join(' ')}</small>` : `<span class="pic">${e}</span>`; }), { big: 1, voice: q }); };
+sk('v-gs-animaux', 'sciences', 'Hasard ou conception ?', 'GS', 'Qui suis-je ? Les animaux', GSV([
+  'Après un très long voyage dans la mer, je reviens sur la plage où je suis née. Qui suis-je ?|🐢|🐄|🐈',
+  'Je nage vite et je saute hors de l’eau. Qui suis-je ?|🐬|🐌|🐘',
+  'Je marche au plafond sans tomber. Qui suis-je ?|🦎|🐘|🐴',
+  'Je fabrique du miel. Qui suis-je ?|🐝|🐍|🦁',
+  'Je vole la nuit et j’écoute l’écho de mes cris. Qui suis-je ?|🦇|🐓|🐑',
+  'J’ai un très long cou. Qui suis-je ?|🦒|🐇|🐠',
+  'Je sors d’un œuf et je fais piou-piou. Qui suis-je ?|🐥|🐟|🐱',
+  'Je ronronne et ma langue est comme un peigne. Qui suis-je ?|🐱|🐟|🐸',
+  'J’ai une trompe pour attraper l’eau. Qui suis-je ?|🐘|🐤|🐞',
+]), { n: 6, intro: '<p>Écoute l’indice et touche le bon animal.</p>' });
+sk('v-gs-famille', 'bible', 'Apprenons en famille', 'GS', 'Je fais comme Jésus', GSV([
+  'Jésus a fait ramasser le pain qui restait. Pourquoi ?|🍞 pour ne rien gaspiller|🗑️ pour le jeter|🎈 pour jouer',
+  'Un invité arrive à la maison. Que fais-tu ?|👋 je dis bonjour|🙈 je me cache|😠 je boude',
+  'Qui a créé les animaux ?|🙏 Jéhovah|🌧️ la pluie|🚗 une voiture',
+  'Tu fais tomber un verre. Que dis-tu ?|🗣️ la vérité|🤫 rien|👉 c’est pas moi',
+  'Avant de manger, que fais-tu ?|🧼 je me lave les mains|🍭 je mange un bonbon|🛌 je dors',
+  'Que boire quand on a soif ?|💧 de l’eau|🥤 du soda|🍬 un bonbon',
+  'Ta sœur veut le même jouet. Que fais-tu ?|🤝 je partage|😤 je crie|🏃 je m’enfuis avec',
+  'Isaïe a dit : « Me voici ! » Que voulait-il dire ?|🙋 je veux aider|😴 je dors|🙅 non merci',
+  'Qui t’a donné tes mains et tes yeux ?|🙏 Jéhovah|🧸 ton nounours|📺 la télé',
+]), { n: 6, intro: '<p>Écoute la question et touche la bonne réponse.</p>' });
+
+/* ---------- 6. « Le savais-tu ? » et Syn ---------- */
+FACTS.push(
+  ['sciences', 'La coquille d’un œuf de poule peut compter jusqu’à 8 000 pores minuscules. Ils laissent respirer le poussin tout en le protégeant.', RV],
+  ['sciences', 'Au fond de l’océan Indien vit un escargot à la coquille blindée en trois couches, dont une contient du fer. Les fabricants de casques l’étudient.', RV],
+  ['sciences', 'Le flagelle de certaines bactéries est mû par un vrai moteur rotatif d’une quarantaine de pièces, qui s’assemble tout seul en une vingtaine de minutes.', RV],
+  ['sciences', 'Les cinq dents de l’oursin s’aiguisent toutes seules en s’usant, et repoussent sans arrêt depuis leur base.', RV],
+  ['sciences', 'Tes deux mains comptent 54 os, plus d’un quart des os de tout ton corps.', RV],
+  ['coeur', 'Pendant la nuit, ton cerveau range ce que tu as appris et se répare. Une nuit compte plusieurs cycles de 60 à 90 minutes.', RV],
+  ['coeur', 'Si l’exercice physique était un médicament, ce serait l’un des plus efficaces : il fortifie le cœur, les os et le moral.', RV],
+  ['monde', 'Au XIVe siècle, Ibn Battuta a parcouru environ 120 000 kilomètres, du Maroc jusqu’en Chine, un record avant l’invention du train.', RV],
+  ['monde', 'À Istanbul, depuis le XVe siècle, on construit pour les oiseaux des nichoirs en forme de petits palais, avec balcons et mangeoires.', RV],
+  ['monde', 'L’horloge mécanique aurait été inventée en Chine il y a plus de 900 ans. Le balancier, au milieu des années 1600, l’a rendue assez précise pour avoir une aiguille des minutes.', RV],
+  ['monde', 'On récolte le liège en enlevant l’écorce du chêne-liège, sans couper l’arbre. Elle repousse en une dizaine d’années.', RV],
+  ['bible', 'Longtemps, des critiques ont dit que Belshatsar, le roi de Daniel 5, n’avait jamais existé. Puis on a découvert son nom gravé sur un cylindre d’argile.', RV],
+  ['bible', 'Le roi Salomon a prononcé 3 000 proverbes et composé 1 005 chants (1 Rois 4:32).', RV],
+);
+if (typeof SYNQ !== 'undefined') {
+  SYNQ.creation.push('la coquille d’un œuf de poule peut avoir jusqu’à 8 000 petits trous ? Ils laissent respirer le poussin.', 'un escargot des grands fonds a une coquille blindée en trois couches, dont une contient du fer ?', 'les dents de l’oursin s’aiguisent toutes seules en s’usant ?', 'un petit ver de mer fabrique une colle qui prend sous l’eau ? Des chercheurs l’imitent pour réparer les os.', 'le moteur du flagelle d’une bactérie peut tourner à plus de 6 000 tours par minute ?', 'une guêpe perce le bois avec un foret en deux pièces qui avancent chacune leur tour ?', 'ta rétine a été prise pour une erreur de fabrication… avant qu’on découvre qu’elle guide la lumière comme des fibres optiques ?');
+  SYNQ.animaux.push('certaines fourmis d’Australie servent de pots de miel vivants ? Leur ventre gonfle comme un grain de raisin.', 'certains hérons posent un morceau de pain sur l’eau pour attirer les poissons ? Des pêcheurs à plumes !', 'le balbuzard plonge les pattes en avant pour attraper les poissons ?', 'la tortue caouane peut parcourir des milliers de kilomètres, puis revenir pondre sur la plage où elle est née ?', 'le dauphin nage à environ 40 km/h grâce à sa couche de lard qui fait ressort ?');
+  SYNQ.corps.push('tes deux mains contiennent 54 os, plus d’un quart des os de ton corps ?', 'une nuit de sommeil, c’est plusieurs cycles de 60 à 90 minutes ?', 'ta rétine contient environ 120 millions de cellules qui captent la lumière ?', 'le cerveau d’un bébé est l’une des meilleures machines à apprendre qui existent ?');
+  SYNQ.monde.push('au XIVe siècle, Ibn Battuta a parcouru environ 120 000 km, du Maroc jusqu’en Chine ?', 'à Istanbul, on construisait des nichoirs en forme de petits palais, avec balcons et mangeoires ?', 'l’horloge mécanique aurait été inventée en Chine il y a plus de 900 ans ?', 'les bouchons en liège viennent de l’écorce d’un arbre, qui repousse après la récolte ?', 'le Portugal produit environ la moitié du liège du monde ?', 'en Géorgie, le village d’Ouchgouli est l’un des plus hauts villages d’Europe habités toute l’année ?', 'aux chutes de Murchison, en Ouganda, tout le Nil passe par une gorge de quelques mètres de large ?', 'le Chili mesure plus de 4 000 km de long, mais seulement 180 km de large environ ?', 'les Fidji comptent plus de 300 îles ?', 'on parle plus de 500 langues au Nigeria ?');
+  if (typeof SYNALL !== 'undefined') { SYNALL.length = 0; for (const [k, l] of Object.entries(SYNQ)) for (const t of l) SYNALL.push([k, t]); }
+}
+
+/* ---------- 7. « On en parle ? » : sujets de discussion selon l'âge ----------
+   p = petits (GS, CP), m = moyens (CE1, CE2), g = grands (CM1 et plus).
+   b = [référence, idée du passage en mots simples] ; go = [route, libellé] */
+const DTH = { creation: ['🌿', 'Création et sciences'], corps: ['🫀', 'Corps et santé'], bible: ['📖', 'Récits de la Bible'], vivre: ['🤝', 'Vivre ensemble'], monde: ['🌍', 'Le monde et l’histoire'] };
+const ageG = l => ['GS', 'CP'].includes(l) ? 'p' : ['CE1', 'CE2'].includes(l) ? 'm' : 'g';
+const DISC = [
+  { id: 'oeil', e: '👁️', th: 'creation', t: 'L’œil, un appareil photo vivant', k: 'Ton œil contient environ 120 millions de cellules qui captent la lumière. Des couches de cellules guident cette lumière comme de minuscules fibres optiques.', b: ['Proverbes 20:12', 'L’oreille qui entend et l’œil qui voit : c’est Jéhovah qui les a faits tous les deux.'], p: ['Ferme les yeux. Qu’est-ce que tu ne peux plus faire ?', 'Quelle couleur préfères-tu regarder ?'], m: ['Si ton œil était un appareil photo, quelle serait sa meilleure qualité ?', 'Comment peux-tu prendre soin de tes yeux ?'], g: ['Certains disaient que la rétine était « mal construite ». Qu’a-t-on découvert ? Qu’est-ce que ça t’apprend sur le fait de juger trop vite ?', 'Un appareil photo a des ingénieurs. Et ton œil ?'], act: 'Jouez ensemble au jeu des différences : qui a l’œil le plus vif ? Puis remerciez Jéhovah pour vos yeux.', go: ['jeu/differences', 'Jouer aux différences'] },
+  { id: 'tortue', e: '🐢', th: 'creation', t: 'La tortue qui retrouve sa plage', k: 'La tortue caouane parcourt des milliers de kilomètres dans l’océan, puis revient pondre sur la plage où elle est née. Elle se guide grâce au champ magnétique de la Terre.', b: ['Jérémie 8:7', 'Même la cigogne connaît ses saisons ; les oiseaux savent quand partir et quand revenir.'], p: ['Si tu étais une tortue, où irais-tu nager ?', 'Comment fais-tu pour retrouver ta maison ?'], m: ['Comment la tortue sait-elle où aller sans carte ni GPS ?', 'Qu’est-ce qui t’aide, toi, à retrouver ton chemin ?'], g: ['Un GPS a été conçu par des ingénieurs. Que penses-tu de la boussole de la tortue ?', 'La Bible dit que les oiseaux connaissent leurs saisons. Quel autre animal voyageur connais-tu ?'], act: 'Trouvez le nord avec une boussole ou un téléphone, puis tracez sur une carte le voyage d’une tortue.', go: ['cartes/creation', 'Les cartes de la création'] },
+  { id: 'hasard', e: '🧬', th: 'creation', t: 'Hasard ou conception ?', k: 'Des ingénieurs copient la nature : la colle du ver marin, l’outil de la guêpe, la coquille de l’escargot à armure. On appelle cela le biomimétisme.', b: ['Hébreux 3:4', 'Toute maison est construite par quelqu’un ; celui qui a construit toutes choses, c’est Dieu.'], p: ['Qui a construit notre maison ? Et qui a fait les fleurs ?', 'Montre-moi l’animal que tu trouves le plus beau.'], m: ['Peut-on construire une maison par hasard ? Et une fourmi ?', 'Quelle invention copiée de la nature préfères-tu ?'], g: ['Si les ingénieurs ont besoin d’intelligence pour copier la nature, qu’est-ce que cela dit de l’original ?', 'Comment répondrais-tu calmement à un camarade qui dit que tout vient du hasard ?'], act: 'Promenade détective : chacun rapporte un objet de la nature qui semble conçu (feuille, plume, coquillage) et explique pourquoi.', go: ['c/sciences', 'Quiz « Hasard ou conception ? »'] },
+  { id: 'oeuf', e: '🥚', th: 'creation', t: 'L’œuf, un emballage parfait', k: 'La coquille est assez solide pour supporter la poule, assez fragile pour que le poussin la casse, et percée de milliers de pores pour qu’il respire.', b: ['Romains 1:20', 'Les qualités invisibles de Dieu se voient clairement grâce aux choses qu’il a faites.'], p: ['Qu’est-ce qui sort d’un œuf de poule ?', 'Doit-on tenir un œuf doucement ou fort ?'], m: ['Pourquoi la coquille ne doit-elle être ni trop dure ni trop fragile ?', 'Quelle qualité de Jéhovah vois-tu dans un œuf ?'], g: ['Sagesse, amour ou puissance : quelle qualité de Dieu vois-tu dans l’œuf ? Pourquoi ?', 'Trouve un autre objet de la nature qui montre la sagesse de Jéhovah.'], act: 'Expérience : posez doucement des livres sur quatre demi-coquilles d’œuf, côté bombé en haut. Combien de livres tiennent-elles ?', go: ['cartes/creation', 'Les cartes de la création'] },
+  { id: 'animaux', e: '🐦', th: 'creation', t: 'Dieu se soucie-t-il des animaux ?', k: 'Jéhovah a créé les animaux et il s’en soucie. Il a confié aux humains la responsabilité d’en prendre soin.', b: ['Matthieu 10:29 ; Proverbes 12:10', 'Pas un moineau ne tombe sans que Dieu le sache. Le juste prend soin de ses animaux.'], p: ['Comment être gentil avec un chat ou un chien ?', 'Que mangent les oiseaux ?'], m: ['Comment Jésus a-t-il montré que Dieu pense même aux petits oiseaux ?', 'Que peut faire notre famille pour les animaux autour de nous ?'], g: ['Pourquoi est-ce mal de faire souffrir un animal pour s’amuser ?', 'Que dit Proverbes 12:10 d’une personne juste ?'], act: 'Fabriquez une mangeoire pour les oiseaux, comme les petits palais d’Istanbul, et observez qui vient.', go: ['cartes/creation', 'Les cartes de la création'] },
+  { id: 'science', e: '🔭', th: 'creation', t: 'La Bible et la science', k: 'La Bible n’est pas un livre de science, mais quand elle parle de la nature, elle dit vrai. Il y a très longtemps, elle disait déjà que la Terre est suspendue sur rien.', b: ['Job 26:7 ; Isaïe 40:22', 'Dieu suspend la Terre sur rien. Il habite au-dessus du cercle de la Terre.'], m: ['Qu’est-ce qui tient la Terre dans l’espace ?', 'Pourquoi est-ce étonnant que la Bible l’ait dit il y a si longtemps ?'], g: ['Foi et raison : peut-on croire en Dieu et aimer la science ? Donne un exemple.', 'Quelle découverte scientifique t’impressionne le plus ?'], act: 'Ouvrez « Explorer le système solaire » et observez la Terre qui flotte dans l’espace.', go: ['systeme', 'Explorer le système solaire'] },
+  { id: 'mains', e: '✋', th: 'corps', t: 'Mes mains merveilleuses', k: 'Tes deux mains comptent 54 os. Grâce au pouce opposable, tu peux attraper une bille, écrire, dessiner ou jouer du piano.', b: ['Psaume 139:14 ; Ecclésiaste 9:10', 'Je suis fait de façon merveilleuse. Tout ce que ta main trouve à faire, fais-le de toutes tes forces.'], p: ['Qu’est-ce que tes mains savent faire ?', 'Essaie de prendre un crayon sans ton pouce !'], m: ['Sans pouce, qu’est-ce qui deviendrait difficile ?', 'Comment peux-tu utiliser tes mains pour aider quelqu’un cette semaine ?'], g: ['Pourquoi les robots ont-ils encore du mal à imiter une main ?', 'Que veut dire « faire les choses de toutes ses forces », à l’école ou à la maison ?'], act: 'Défi sans pouce : scotchez doucement les pouces et essayez de boutonner une chemise ou de faire un nœud.', go: ['c/sciences', 'Quiz : merveilles de ton corps'] },
+  { id: 'sommeil', e: '😴', th: 'corps', t: 'Pourquoi dormir ?', k: 'Pendant que tu dors, ton cerveau range ce que tu as appris et se répare. Une nuit, c’est plusieurs cycles de 60 à 90 minutes.', b: ['Psaume 4:8', 'Je me couche et je m’endors en paix, car Jéhovah me garde en sécurité.'], p: ['Qu’est-ce qui t’aide à bien t’endormir ?', 'Avec quoi aimes-tu dormir ?'], m: ['Pourquoi est-ce une bonne idée de prier avant de dormir ?', 'Que se passe-t-il quand tu te couches trop tard ?'], g: ['Ton cerveau trie ce que tu as appris pendant la nuit. Quel est le meilleur moment pour réviser ?', 'Les écrans avant de dormir : quel est ton avis, et ton plan ?'], act: 'Préparez ensemble un rituel du soir : heure du coucher, écrans éteints, une histoire et une prière.', go: ['cartes/apprendre', 'Dormir, c’est apprendre'] },
+  { id: 'sante', e: '🥦', th: 'corps', t: 'Prendre soin de son corps', k: 'Une meilleure santé en 5 leçons : manger de vrais aliments, surtout des végétaux, choisir des produits frais, boire de l’eau, et bouger chaque jour.', b: ['1 Corinthiens 10:31 ; 1 Timothée 4:8', 'Que vous mangiez ou que vous buviez, faites tout pour la gloire de Dieu. L’exercice physique est utile.'], p: ['Quel fruit préfères-tu ?', 'Montre-moi comme tu cours vite !'], m: ['Quel goûter donne de l’énergie qui dure : des bonbons ou une pomme ?', 'Quel sport aimes-tu pour bouger ?'], g: ['Pourquoi prendre soin de son corps est-il une façon de remercier Jéhovah ?', 'Si l’exercice était un médicament, quels effets aurait-il ?'], act: 'Composez une assiette arc-en-ciel avec cinq couleurs de fruits et légumes, puis bougez dix minutes avec « Bouge ».', go: ['bouge', 'Bouge'] },
+  { id: 'proprete', e: '🧼', th: 'corps', t: 'Être propre, ça compte', k: 'Se laver les mains enlève les microbes. Dans la Bible, les prêtres devaient se laver les mains et les pieds avant de servir Jéhovah.', b: ['Exode 30:19-21 ; 2 Corinthiens 7:1', 'Les prêtres se lavaient avant de servir. Restons purs, dans notre corps et dans notre esprit.'], p: ['Quand faut-il se laver les mains ?', 'Chante une chanson pendant que tu frottes bien tes mains !'], m: ['Pourquoi Jéhovah demandait-il aux prêtres d’être propres ?', 'Que veut dire être propre « à l’intérieur » ?'], g: ['Propreté du corps, de la chambre, des pensées : laquelle est la plus difficile ? Pourquoi ?', 'Comment la propreté montre-t-elle du respect pour les autres ?'], act: 'Expérience des paillettes : mettez des paillettes (les microbes) sur les mains, serrez-vous la main, puis lavez-vous à l’eau seule, puis au savon.', go: null },
+  { id: 'gaspillage', e: '🍞', th: 'vivre', t: 'Ne rien gaspiller', k: 'Après avoir nourri des milliers de personnes avec cinq pains et deux poissons, Jésus a fait ramasser les restes pour que rien ne se perde.', b: ['Jean 6:12', 'Ramassez les morceaux qui restent, pour que rien ne soit perdu.'], p: ['Que fait-on avec le pain qui reste ?', 'Peux-tu te servir juste ce qu’il faut ?'], m: ['Jésus pouvait faire des miracles. Pourquoi a-t-il quand même fait ramasser les restes ?', 'Qu’est-ce que nous gaspillons à la maison ?'], g: ['Eau, électricité, nourriture : où pourrait-on gaspiller moins ?', 'Que montre-t-on à Jéhovah quand on ne gaspille pas ce qu’il donne ?'], act: 'Cuisinez un plat avec des restes (pain perdu, soupe) et inventez-lui un nom.', go: ['c/debrouille', 'Débrouille : cuisine et maison'] },
+  { id: 'argent', e: '🐷', th: 'vivre', t: 'Économiser et partager', k: 'Être économe, c’est réfléchir avant de dépenser, mettre de côté, et garder un peu pour aider les autres.', b: ['Proverbes 21:5 ; Ecclésiaste 7:12', 'Celui qui prépare bien ses plans réussit. L’argent protège, mais la sagesse protège encore mieux.'], p: ['À quoi sert une tirelire ?', 'Comptons ensemble les pièces de ta tirelire.'], m: ['Si tu avais 10 €, combien mettrais-tu de côté ? Pourquoi ?', 'Quelle chose aimerais-tu acheter en économisant ?'], g: ['Fais un petit budget : ce que tu reçois, ce que tu dépenses, ce que tu économises.', 'Pourquoi la sagesse protège-t-elle mieux que l’argent ?'], act: 'Fabriquez trois bocaux : dépenser, économiser, donner. Répartissez l’argent de poche entre eux.', go: ['fiche/argent', 'Fiche : mon argent'] },
+  { id: 'donner', e: '🎁', th: 'vivre', t: 'Donner rend heureux', k: 'Le roi Salomon a eu tout ce qu’il voulait : palais, jardins, musique, trésors. Pourtant, cela ne le comblait pas. Jésus a dit qu’on est plus heureux en donnant.', b: ['Ecclésiaste 2:10, 11 ; Actes 20:35', 'Salomon a trouvé tout cela vide de sens. Il y a plus de bonheur à donner qu’à recevoir.'], p: ['Qu’aimerais-tu offrir à quelqu’un ?', 'Comment te sens-tu quand tu fais un cadeau ?'], m: ['Pourquoi les jouets neufs ne rendent-ils pas heureux très longtemps ?', 'À qui pourrais-tu faire plaisir cette semaine ?'], g: ['Salomon avait tout. Qu’est-ce qui lui manquait ?', 'Raconte une fois où donner t’a rendu plus heureux que recevoir.'], act: 'Fabriquez un petit cadeau (dessin, carte, gâteau) avec un verset écrit dessus, et offrez-le à quelqu’un qui ne s’y attend pas.', go: ['fiche/aider', 'Fiche : aider les autres'] },
+  { id: 'accueil', e: '🏠', th: 'vivre', t: 'Accueillir les autres', k: 'Une femme de Shounem et son mari ont préparé une petite chambre pour le prophète Élisée, avec un lit, une table, une chaise et une lampe. Plus tard, Jéhovah a ramené leur fils à la vie.', b: ['2 Rois 4:8-10 ; Romains 12:13', 'Elle a préparé une chambre pour Élisée. Soyez toujours hospitaliers.'], p: ['Quand quelqu’un vient chez nous, que peux-tu lui offrir ?', 'Comment dire bonjour gentiment à un invité ?'], m: ['Qu’a préparé la Shounamite pour Élisée ?', 'Qui pourrions-nous inviter, et que préparerais-tu ?'], g: ['L’hospitalité, ce n’est pas seulement pour nos amis. Qui pourrait se sentir seul autour de nous ?', 'Organise un repas : qui inviter, quel menu, quelle activité ?'], act: 'Jouez la scène : un enfant est Élisée, les autres préparent sa chambre. Puis invitez vraiment quelqu’un.', go: null },
+  { id: 'orgueil', e: '👑', th: 'bible', t: 'Haman, Esther et l’orgueil', k: 'Haman voulait que tout le monde s’incline devant lui. Son orgueil l’a poussé à un mauvais plan qui s’est retourné contre lui. Esther, elle, a agi avec courage et humilité.', b: ['Esther 5 à 7 ; Proverbes 16:18', 'L’orgueil vient avant la chute.'], m: ['Qu’est-ce que l’orgueil ? Donne un exemple.', 'Pourquoi Esther a-t-elle été courageuse ?'], g: ['Comment l’orgueil peut-il se cacher chez un enfant : en sport, à l’école, dans un jeu ?', 'Que veut dire « l’orgueil vient avant la chute » ? Connais-tu un exemple ?'], act: 'Racontez l’histoire d’Esther à tour de rôle, chacun ajoutant une phrase.', go: ['cartes/heros', 'Imitez leur foi'] },
+  { id: 'paix', e: '🕊️', th: 'bible', t: 'Abraham et Lot : choisir la paix', k: 'Les bergers d’Abraham et de Lot se disputaient. Abraham, le plus âgé, a laissé Lot choisir le premier la terre qu’il voulait, pour garder la paix.', b: ['Genèse 13:8, 9 ; Romains 12:18', 'Ne nous disputons pas, nous sommes frères. Autant que possible, soyez en paix avec tous.'], p: ['Quand tu te disputes pour un jouet, que peux-tu faire ?', 'Si tu laisses ta sœur choisir en premier, comment se sent-elle ?'], m: ['Pourquoi Abraham a-t-il laissé Lot choisir alors qu’il pouvait choisir le premier ?', 'Raconte une dispute qu’on aurait pu éviter.'], g: ['Avoir raison ou garder la paix : comment choisir ?', 'Que pourrais-tu dire pour calmer une dispute entre deux amis ?'], act: 'Jeu de rôle : deux enfants veulent la même chose. Trouvez trois façons de faire la paix.', go: ['fiche/fratrie', 'Fiche : frères et sœurs'] },
+  { id: 'obeir', e: '📐', th: 'bible', t: 'Obéir jusque dans les détails', k: 'Jéhovah a expliqué à Moïse comment fabriquer l’arche de l’alliance dans les moindres détails. Noé aussi a fait exactement ce que Jéhovah avait demandé.', b: ['Exode 25:9 ; Genèse 6:22', 'Faites tout d’après le modèle que je te montre. Noé fit tout ce que Dieu lui avait ordonné.'], p: ['Que fait-on quand papa ou maman demande de ranger ?', 'Montre-moi comment tu écoutes bien.'], m: ['Pourquoi est-ce important de faire ce que Jéhovah dit, même dans les petits détails ?', 'Quelle règle de la maison est la plus dure à respecter ?'], g: ['Obéir tout de suite ou en traînant : quelle différence pour Jéhovah et pour tes parents ?', 'Pourquoi certaines règles nous protègent-elles même quand on ne les comprend pas encore ?'], act: 'Construisez une maquette en suivant un plan exact. Que se passe-t-il si on saute une étape ?', go: ['fiche/regles', 'Fiche : les règles de la maison'] },
+  { id: 'tabitha', e: '🧵', th: 'bible', t: 'Tabitha, toujours prête à aider', k: 'Tabitha, aussi appelée Dorcas, cousait des vêtements pour les veuves et faisait beaucoup de bien. Quand elle est morte, tout le monde pleurait. L’apôtre Pierre l’a ressuscitée.', b: ['Actes 9:36-41 ; Luc 6:38', 'Elle faisait beaucoup de bonnes actions. Donnez, et on vous donnera.'], p: ['Comment peux-tu aider à la maison aujourd’hui ?', 'Fais un dessin pour quelqu’un que tu aimes.'], m: ['Pourquoi les gens aimaient-ils autant Tabitha ?', 'Quel talent as-tu qui pourrait aider les autres ?'], g: ['De quoi aimerais-tu qu’on se souvienne à ton sujet ?', 'Choisis une personne âgée ou malade de l’assemblée à aider ce mois-ci.'], act: 'Atelier Tabitha : fabriquez ensemble quelque chose d’utile (marque-page, carte, petit plat) pour une personne seule.', go: ['missions', 'Mes missions'] },
+  { id: 'mensonge', e: '🤥', th: 'bible', t: 'Guéhazi et le mensonge', k: 'Guéhazi, le serviteur d’Élisée, a menti pour obtenir de l’argent et des vêtements de Naamân. Il a été puni de la lèpre.', b: ['2 Rois 5:20-27 ; Proverbes 12:22', 'Jéhovah déteste le mensonge, mais il aime ceux qui agissent avec fidélité.'], p: ['Si tu fais tomber un verre, que dis-tu ?', 'Pourquoi c’est bien de dire la vérité ?'], m: ['Pourquoi Guéhazi a-t-il menti ? Que s’est-il passé ensuite ?', 'Pourquoi a-t-on parfois envie de mentir ?'], g: ['Un petit mensonge « pour ne pas faire de peine » : qu’en penses-tu ?', 'Comment regagner la confiance de quelqu’un après un mensonge ?'], act: 'Jeu « Vrai ou pas vrai » : chacun dit deux phrases sur lui, une vraie et une fausse. Puis parlez de ce que ressent celui qu’on trompe pour de vrai.', go: ['fiche/honnete', 'Fiche : être honnête'] },
+  { id: 'isaie', e: '🙋', th: 'bible', t: '« Me voici ! Envoie-moi »', k: 'Quand Jéhovah a demandé qui il pourrait envoyer, Isaïe a répondu tout de suite : « Me voici ! Envoie-moi. »', b: ['Isaïe 6:8', 'Me voici ! Envoie-moi.'], p: ['Quand on demande « Qui veut aider ? », que peux-tu répondre ?', 'Lève la main comme Isaïe : « Me voici ! »'], m: ['Pour quoi pourrais-tu dire « Me voici » à la réunion ou à la maison ?', 'Qu’est-ce qui rend parfois difficile d’être volontaire ?'], g: ['Isaïe s’est porté volontaire sans savoir tout ce qui l’attendait. Qu’est-ce que cela montre de sa confiance ?', 'Choisis une responsabilité que tu pourrais prendre ce mois-ci.'], act: 'Tableau « Me voici » : chacun choisit une tâche de la semaine et la coche quand elle est faite.', go: ['reunion', 'Suivre la réunion'] },
+  { id: 'anges', e: '✨', th: 'bible', t: 'Les anges, qui sont-ils ?', k: 'Les anges sont des créatures spirituelles puissantes créées par Jéhovah, bien avant les humains. Ils lui obéissent et aident ses serviteurs.', b: ['Psaume 103:20 ; Psaume 34:7', 'Les anges sont puissants et font ce que Jéhovah dit. Son ange campe autour de ceux qui le craignent.'], p: ['Qui a créé les anges ?', 'Les anges écoutent-ils Jéhovah ?'], m: ['Quels anges connais-tu dans la Bible, comme Gabriel ? Qu’ont-ils fait ?', 'Comment les anges aident-ils encore les serviteurs de Jéhovah aujourd’hui ?'], g: ['Les anges sont puissants mais humbles. Que peut-on apprendre d’eux ?', 'D’après Job 38:7, qu’ont fait les anges quand Jéhovah a créé la Terre ?'], act: 'Cherchez trois récits où un ange aide quelqu’un (Daniel dans la fosse, Pierre en prison, Élisée à Dotân) et racontez-les.', go: null },
+  { id: 'paroles', e: '💬', th: 'vivre', t: 'Des paroles qui font du bien', k: 'Nos paroles peuvent blesser comme une épée ou soigner comme un remède.', b: ['Proverbes 12:18 ; Éphésiens 4:29', 'Les paroles irréfléchies blessent comme une épée, mais la langue des sages guérit. Dites ce qui fait du bien.'], p: ['Dis-moi un mot gentil !', 'Que dire à quelqu’un qui est triste ?'], m: ['Raconte une parole qui t’a fait du bien.', 'Que faire quand on a dit une parole méchante ?'], g: ['Messages, commentaires, surnoms : comment savoir si ce qu’on écrit va blesser ?', 'Prépare trois compliments sincères pour quelqu’un de la famille.'], act: 'Pot à compliments : pendant une semaine, chacun y glisse des mots gentils pour les autres, puis on les lit ensemble.', go: null },
+  { id: 'farces', e: '🏹', th: 'vivre', t: 'Les farces qui blessent', k: 'Proverbes 26 compare celui qui trompe quelqu’un puis dit « Je plaisantais ! » à quelqu’un qui lance des flèches. Le même chapitre conseille de ne pas se mêler des disputes des autres.', b: ['Proverbes 26:17-19', 'Se mêler d’une dispute qui ne nous regarde pas, c’est comme attraper un chien par les oreilles.'], m: ['Une blague est-elle drôle si une seule personne rit ?', 'Que se passe-t-il si on attrape un chien par les oreilles ?'], g: ['Comment savoir si une farce va blesser ?', 'Quand faut-il aider dans une dispute, et quand vaut-il mieux ne pas s’en mêler ?'], act: 'Que chacun raconte la blague la plus gentille qu’il connaît. Syn en a plein : touchez-le pour l’entendre !', go: null },
+  { id: 'ecrans', e: '📱', th: 'vivre', t: 'Les écrans et moi', k: 'Les écrans sont utiles et amusants, mais ils peuvent prendre tout notre temps. La Bible conseille de bien utiliser son temps.', b: ['Éphésiens 5:15, 16', 'Faites attention à votre façon de vivre et utilisez au mieux votre temps.'], p: ['Combien de temps peux-tu regarder un dessin animé ?', 'Quand on éteint la tablette, que peut-on faire d’autre ?'], m: ['Combien de temps passes-tu sur les écrans par jour ? Est-ce trop ?', 'Quel jeu choisis-tu, et pourquoi ?'], g: ['Qu’est-ce qui rend un jeu vidéo bon ou mauvais pour toi ?', 'Fais ton plan : temps d’écran, moments sans écran, et ce qu’on fait à la place.'], act: 'Soirée sans écran : jeu de société, puzzle ou cuisine. Notez ensuite ce que chacun a préféré.', go: ['fiche/ecrans', 'Fiche : mes jeux et mes écrans'] },
+  { id: 'valeur', e: '💎', th: 'vivre', t: 'Est-ce que je compte ?', k: 'Jésus a dit que même les cheveux de notre tête sont comptés, et que nous valons plus que beaucoup de moineaux.', b: ['Luc 12:6, 7 ; 1 Samuel 16:7', 'Dieu n’oublie pas un seul moineau, et vous valez plus que beaucoup de moineaux. Jéhovah regarde le cœur.'], p: ['Qui t’aime ?', 'Qu’est-ce que tu sais bien faire ?'], m: ['Pourquoi Jésus parle-t-il des cheveux comptés ?', 'Que dirais-tu à un ami qui pense qu’il ne vaut rien ?'], g: ['Les notes, les autres, les « j’aime » : qu’est-ce qui donne vraiment de la valeur à une personne ?', 'Jéhovah regarde le cœur. Qu’est-ce que cela change pour toi ?'], act: 'Mur des qualités : chacun écrit une qualité de chaque membre de la famille sur un papier, et on les affiche.', go: ['reussites', 'Mon mur des réussites'] },
+  { id: 'amis', e: '🤝', th: 'vivre', t: 'C’est quoi, un vrai ami ?', k: 'Un vrai ami reste là dans les moments difficiles. Et ceux qu’on fréquente nous influencent.', b: ['Proverbes 17:17 ; 13:20', 'Un vrai ami aime en tout temps. Celui qui marche avec les sages deviendra sage.'], p: ['Qui est ton ami ? Pourquoi ?', 'Comment être un bon ami ?'], m: ['Qu’est-ce qui fait un vrai ami ?', 'Quel personnage de la Bible était un bon ami, comme Jonathan ou Ruth ?'], g: ['Un ami qui t’entraîne à mal faire est-il un vrai ami ?', 'Comment se faire des amis qui aiment Jéhovah, de tous les âges ?'], act: 'Écrivez ou dessinez une carte pour un ami, avec Proverbes 17:17.', go: ['fiche/amis', 'Fiche : mes amis'] },
+  { id: 'place', e: '🧩', th: 'vivre', t: 'Trouver ma place', k: 'On veut parfois faire bonne impression ou se sentir à sa place. Jéhovah, lui, regarde ce qu’il y a dans le cœur.', b: ['1 Samuel 16:7', 'L’homme voit ce qui se voit, mais Jéhovah voit le cœur.'], p: ['Quand tu arrives dans un nouvel endroit, comment te sens-tu ?', 'Comment aider un nouvel enfant à jouer avec toi ?'], m: ['Qu’est-ce qui t’aide à te sentir bien dans un groupe ?', 'Pourquoi Jéhovah a-t-il choisi David, le plus jeune ?'], g: ['Faire bonne impression et rester soi-même : est-ce compatible ?', 'Comment trouver sa place dans l’assemblée ?'], act: 'Chacun raconte un moment où il ne se sentait pas à sa place, et ce qui l’a aidé.', go: ['fiche/identite', 'Fiche : qui suis-je ?'] },
+  { id: 'photos', e: '📸', th: 'vivre', t: 'Avant de partager une photo', k: 'Une photo partagée en ligne peut être vue par beaucoup de monde et rester longtemps. Elle donne une image de toi : ta réputation.', b: ['Proverbes 22:1', 'Une bonne réputation vaut mieux que de grandes richesses.'], g: ['Si un futur patron voyait tes photos, que penserait-il de toi ?', 'Avant de partager la photo d’un ami, que faut-il lui demander ?'], act: 'Regardez ensemble les réglages de confidentialité d’une application de la famille et fixez vos règles.', go: ['fiche/photos', 'Fiche : avant de partager une photo'] },
+  { id: 'temps', e: '🕰️', th: 'monde', t: 'Un temps pour tout', k: 'L’horloge mécanique a sans doute été inventée en Chine il y a plus de 900 ans. Au milieu des années 1600, le balancier l’a rendue assez précise pour ajouter l’aiguille des minutes.', b: ['Ecclésiaste 3:1', 'Il y a un moment pour tout, un temps pour chaque chose sous le ciel.'], p: ['Montre-moi la petite et la grande aiguille.', 'Quel moment de la journée préfères-tu ?'], m: ['Il y a un temps pour jouer, un temps pour travailler… et un temps pour quoi d’autre ?', 'Lis l’heure sur l’horloge de la cuisine.'], g: ['Quels « temps » d’Ecclésiaste 3 sont dans ta semaine ? Lequel manque ?', 'Comment organises-tu tes devoirs et tes loisirs ?'], act: 'Piochez un « temps » d’Ecclésiaste 3:1-8 et mimez-le ; les autres devinent.', go: ['horloges', 'Les horloges du monde'] },
+  { id: 'musique', e: '🎺', th: 'monde', t: 'La musique dans la Bible', k: 'Dans l’Israël antique, on jouait de la harpe, de la lyre, de la trompette, du sistre et des cymbales. La Bible présente Youbal comme l’ancêtre de ceux qui jouent de la harpe et de la flûte.', b: ['Genèse 4:21 ; Psaume 150', 'Youbal fut l’ancêtre des joueurs de harpe et de flûte. Louez Jéhovah avec la trompette, la harpe et les cymbales.'], p: ['Quel instrument aimerais-tu jouer ?', 'Tape dans tes mains au rythme d’un cantique.'], m: ['Pourquoi chantons-nous des cantiques à la réunion ?', 'Quel est ton cantique préféré ? Pourquoi ?'], g: ['Comment choisir une musique qui fait du bien ?', 'David jouait de la harpe pour calmer Saül. Comment la musique peut-elle aider quand on est triste ?'], act: 'Fabriquez des instruments (un sistre avec des capsules, un tambour avec une boîte) et accompagnez un cantique.', go: null },
+  { id: 'famille', e: '🌍', th: 'monde', t: 'Une seule grande famille', k: 'Des enfants du Malawi, du Belize, de Corée, du Chili, des Fidji, du Canada ou du Nigeria aiment Jéhovah comme toi. Ils parlent d’autres langues, mais forment une seule grande famille.', b: ['Actes 17:26 ; Actes 10:34, 35', 'Dieu a fait toutes les nations à partir d’un seul homme. Il n’est pas partial : il accepte les gens de toutes les nations.'], p: ['Comment dit-on bonjour dans un autre pays ?', 'Montre sur la carte un pays que tu connais.'], m: ['Qu’est-ce qui est pareil et différent entre un enfant des Fidji et toi ?', 'Pourquoi Jéhovah aime-t-il les gens de tous les pays ?'], g: ['À Ouidah, au Bénin, une porte rappelle les millions d’Africains réduits en esclavage. Pourquoi le racisme ne plaît-il pas à Jéhovah ?', 'Ta famille a des racines dans plusieurs pays. Qu’est-ce que cela t’apprend ?'], act: 'Tour du monde à table : cuisinez un plat d’un pays du passeport et apprenez à y dire bonjour.', go: ['cartes/pays', 'Mon passeport'] },
+  { id: 'fiable', e: '🏺', th: 'monde', t: 'Peut-on faire confiance à la Bible ?', k: 'Longtemps, certains ont dit que Belshatsar, le roi de Daniel 5, n’avait jamais existé. Puis on a trouvé son nom gravé sur un cylindre d’argile. La Bible décrit aussi, dans l’ordre, sept grandes puissances mondiales.', b: ['Daniel 5:1 ; 2 Timothée 3:16', 'Le roi Belshatsar donna un grand festin. Toute l’Écriture est inspirée de Dieu.'], m: ['Comment l’archéologie montre-t-elle que la Bible dit vrai ?', 'Cite trois grands empires de la Bible.'], g: ['Pourquoi est-ce important que la Bible soit exacte jusque dans les détails historiques ?', 'Si un camarade dit « La Bible, ce sont des légendes », que pourrais-tu lui montrer ?'], act: 'Dessinez la frise des sept puissances mondiales : Égypte, Assyrie, Babylone, Médo-Perse, Grèce, Rome, Anglo-Amérique.', go: ['c/bible', 'Quiz : les sept puissances mondiales'] },
+  { id: 'catastrophe', e: '🌊', th: 'monde', t: 'Quand une catastrophe arrive', k: 'Le 11 mars 2011, un énorme tsunami a frappé le Japon, et beaucoup de gens ont tout perdu. Les catastrophes ne sont pas des punitions de Dieu : la Bible dit que les accidents peuvent arriver à tout le monde.', b: ['Ecclésiaste 9:11 ; Révélation 21:4', 'Le temps et les événements imprévus arrivent à tous. Dieu essuiera toute larme ; il n’y aura plus de douleur.'], m: ['Que peut-on faire pour aider les gens qui ont tout perdu ?', 'Qu’est-ce que Jéhovah promet pour l’avenir ?'], g: ['Pourquoi les catastrophes ne sont-elles pas des punitions de Dieu ?', 'Notre famille est-elle prête en cas d’urgence ? Faisons un plan.'], act: 'Préparez un petit sac d’urgence familial et apprenez les numéros d’urgence (mission « urgences »).', go: ['missions', 'Mes missions'] },
+  { id: 'deuil', e: '🌷', th: 'vivre', t: 'Quand quelqu’un meurt', k: 'Quand son ami Lazare est mort, Jésus a pleuré. Être triste quand on perd quelqu’un est normal. La Bible promet que les morts reviendront à la vie.', b: ['Jean 11:35 ; Actes 24:15', 'Jésus pleura. Il y aura une résurrection.'], m: ['Est-ce normal d’être triste quand quelqu’un meurt ?', 'Qui aimerais-tu revoir à la résurrection ?'], g: ['Qu’est-ce qui aide quelqu’un en deuil : des mots, une présence, un service ?', 'Pourquoi Jésus a-t-il pleuré alors qu’il savait qu’il allait ramener Lazare à la vie ?'], act: 'Dessinez ensemble le Paradis et les personnes que vous aimeriez y accueillir.', go: ['fiche/triste', 'Fiche : quand je suis triste'] },
+  { id: 'explorer', e: '🧭', th: 'monde', t: 'Ibn Battuta et la curiosité', k: 'Ibn Battuta est parti de Tanger en 1325 et a parcouru environ 120 000 km, jusqu’en Chine et au Mali. Apprendre, c’est aussi un voyage !', b: ['Proverbes 2:4, 5', 'Si tu cherches la sagesse comme un trésor caché, tu trouveras la connaissance de Dieu.'], p: ['Si tu partais en voyage, où irais-tu ?', 'Qu’est-ce que tu aimerais apprendre ?'], m: ['Quel pays aimerais-tu visiter ? Pourquoi ?', 'Comment chercher la sagesse comme un trésor ?'], g: ['Ibn Battuta a fait écrire le récit de ses voyages. Et toi, comment gardes-tu ce que tu apprends ?', 'Quelle question sur la Bible aimerais-tu creuser comme un explorateur ?'], act: 'Tracez sur une carte le voyage d’Ibn Battuta : Maroc, Égypte, Arabie, Inde, Chine, Mali.', go: ['c/monde', 'Le monde'] },
+];
+SK['v-famille'] && (SK['v-famille'].d = 'Gaspillage, hospitalité, orgueil, paix, mensonge : les récits d’« Apprenons en famille ».');
+
+/* la vue des enfants */
+const discOf = (id, k) => { const d = DISC.find(x => x.id === id); return d && d[ageG(S.p[k].lvl)] ? d : null; };
+function discBody(d, g, done) {
+  return `<div class="disc">
+  <div class="card"><b>Ce qu’on sait</b><p>${d.k}</p></div>
+  <div class="card dverse"><b>📖 ${d.b[0]}</b><p>${d.b[1]}</p><p class="small muted">Lis le passage dans ta Bible ou sur jw.org : c’est encore mieux avec les mots exacts.</p></div>
+  <div class="card"><b>${g === 'p' ? 'On en parle' : 'Mes questions'}</b><ol class="dq">${d[g].map(q => `<li>${q}</li>`).join('')}</ol></div>
+  <div class="card"><b>À faire ensemble</b><p>${d.act}</p></div>
+  <div class="acts">${kid().voice ? `<button class="btn ghost" data-a="discsay" data-id="${d.id}">🔊 Écouter</button>` : ''}${d.go ? `<button class="btn ghost" data-a="nav" data-r="${d.go[0]}">${d.go[1]}</button>` : ''}<button class="btn" data-a="talked" data-id="${d.id}">${done ? `On en a encore parlé ✔` : 'On en a parlé ✔'}</button></div>
+  ${done ? `<p class="small muted" style="text-align:center">Dernière discussion : ${done.slice(8)}/${done.slice(5, 7)}.</p>` : ''}</div>`;
+}
+view('parlons', id => {
+  const p = me(), g = ageG(p.lvl), L = DISC.filter(d => d[g]), talks = p.talks || {};
+  const d0 = id && L.find(x => x.id === id);
+  if (d0) return page('parlons', `${d0.e} ${d0.t}`, DTH[d0.th][1], discBody(d0, g, talks[d0.id]));
+  const fresh = L.filter(d => !talks[d.id]), pool = fresh.length ? fresh : L, today = pool[Math.floor(seeded(dstr() + S.cur)() * pool.length)];
+  return page('c/coeur', 'On en parle ?', `${L.length} sujets pour discuter avec ${esc(S.adult.name || 'Tonton')} ou tes parents : ce que tu apprends, ce que dit la Bible, et ce que tu en penses.`, `
+  <button class="dtoday" data-a="nav" data-r="parlons/${today.id}"><span class="e">${today.e}</span><span><small>Le sujet du jour</small><b>${today.t}</b><span>${today[g][0]}</span></span></button>
+  <div class="bar-row"><span class="pill"><b>${L.filter(d => talks[d.id]).length}</b> sur ${L.length} sujets discutés</span></div>
+  ${Object.entries(DTH).map(([k, [e, n]]) => { const ds = L.filter(d => d.th === k); return ds.length ? `<h3 class="dh">${e} ${n}</h3><div class="grid-auto">${ds.map(d => `<button class="cc ${talks[d.id] ? 'got' : ''}" data-a="nav" data-r="parlons/${d.id}"><span class="e">${d.e}</span><b>${d.t}</b><span>${talks[d.id] ? 'On en a parlé ✔' : 'À discuter'}</span></button>`).join('')}</div>` : ''; }).join('')}`);
+});
+A.talked = d => { const p = me(); (p.talks || (p.talks = {}))[d.id] = dstr(); reward(5, null); save(); toast(`Bravo ! ${S.adult.name || 'Tonton'} le verra dans son espace.`); render(true); };
+A.discsay = d => { const x = DISC.find(y => y.id === d.id); if (x) say(`${x.t}. ${x.k} ${x[ageG(me().lvl)].join(' ')}`); };
+tool('x-parlons', 'coeur', 'On en parle ?', '', 'On en parle ?', `${DISC.length} sujets pour discuter en famille : la création, le corps, les récits de la Bible, vivre ensemble, le monde.`, 'parlons');
+tool('x-parlons-b', 'bible', 'Apprenons en famille', '', 'On en parle en famille', 'Des récits de la Bible et des questions adaptées à ton âge, à discuter avec un adulte.', 'parlons');
+
+/* =========================================================
    JEUX : de vrais jeux, où l'on gagne des vies et du carburant
    en répondant juste. Les questions viennent du niveau de l'enfant.
    ========================================================= */
@@ -3038,6 +3378,8 @@ function runPill() {
 }
 let RPT = null; function runPillTick() { if (RPT) return; RPT = setInterval(() => $$('.rpt').forEach(e => { const l = +e.dataset.u - Date.now(); e.textContent = l > 0 ? mmss(l) : '❤️'; }), 1000); }
 /* niveaux des jeux, gardés pour chaque enfant */
+/* facilité par enfant : 1 pour Yvann, plus doux pour Kyara et Keyina */
+const gEase = () => ({ yvann: 1, kyara: .82, keyina: .65 }[S.cur] || .82);
 const glv = id => ((me().glv || {})[id] || 1);
 const glvUp = (id, lv) => { const g = me().glv || (me().glv = {}); if ((g[id] || 1) < lv + 1) { g[id] = lv + 1; save(); return true; } return false; };
 function lvStart(id, emoji, title, desc, act) { const L = glv(id); gOv(`<div style="font-size:2.6rem">${emoji}</div><h3>${title}</h3><p>${desc}</p><div class="acts"><button class="btn" data-a="${act}" data-l="${L}">${L > 1 ? 'Continuer : niveau ' + L : 'C’est parti'}</button>${L > 1 ? `<button class="btn ghost" data-a="lvpick" data-g="${id}" data-act="${act}">Choisir un niveau</button>` : ''}</div>`); if (S.cur && kid().voice) say(strip(desc)); }
@@ -3135,7 +3477,7 @@ GM.couloir = (() => {
   function die() { if (st.dead) return; st.dead = 1; st.flash = 1; beep(140, .3, 'square'); R0.lives--; R0.deaths++; draw(); setTimeout(() => { if (!R0.active) return; if (R0.lives <= 0) gate(); else load(R0.lv); hudC(); }, 650); }
   function win() {
     if (st.won) return; st.won = 1; beep(988, .15); setTimeout(() => beep(1318, .2), 140); R0.lv++; reward(10, null); gRecord('couloir', R0.lv);
-    if (R0.lv >= CL_N) { R0.pause = 1; R0.active = 0; gOv(`<div style="font-size:2.6rem">🏆</div><h3>Les ${CL_N} couloirs sont passés !</h3><p>${R0.deaths} chute${R0.deaths > 1 ? 's' : ''} en route. Tu es un vrai champion.</p><div class="acts"><button class="btn" data-a="clnew">Recommencer</button></div>`); return; }
+    if (R0.lv >= CL_N) { R0.pause = 1; R0.active = 0; gOv(`<div style="font-size:2.6rem">🏆</div><h3>Les ${CL_N} couloirs sont passés !</h3><p>${R0.deaths} chute${R0.deaths > 1 ? 's' : ''} en route. Tu es un vrai champion.</p><div class="acts"><button class="btn" data-a="clpick">Rejouer un couloir</button><button class="btn ghost" data-a="clnew">Recommencer</button></div>`); return; }
     if (R0.lv % 10 === 0) { R0.pause = 1; gOv(`<div style="font-size:2.6rem">🎉</div><h3>Couloir ${R0.lv} passé !</h3><p>Plus que ${CL_N - R0.lv} couloirs. Les suivants sont plus longs et plus farceurs.</p><div class="acts"><button class="btn" data-a="clgo">Continuer</button></div>`); }
     setTimeout(() => { load(R0.lv); hudC(); }, 450);
   }
@@ -3187,6 +3529,9 @@ GM.couloir = (() => {
   const fresh = () => Object.assign(R0, { active: 1, kid: S.cur, lv: 0, lives: 3, deaths: 0, pause: 1, waitUntil: 0 });
   A.clgo = () => { gOvOff(); R0.pause = 0; };
   A.clnew = () => { fresh(); load(0); hudC(); A.clgo(); };
+  const best = () => Math.min(CL_N, (me().trophies['g-couloir'] || 0) + 1);
+  A.clat = d => { fresh(); R0.lv = Math.max(0, Math.min(best(), +d.l || 1) - 1); load(R0.lv); hudC(); A.clgo(); };
+  A.clpick = () => { const B = best(); R0.pause = 1; gOv(`<h3>Choisis ton couloir</h3><p class="small">Tous les couloirs que tu as déjà atteints sont ouverts. Tu repars avec 3 cœurs.</p><div class="lvgrid">${Array.from({ length: B }, (_, i) => `<button class="lvb ${i + 1 === B ? 'on' : ''}" data-a="clat" data-l="${i + 1}">${i + 1}</button>`).join('')}</div>`); };
   return {
     mount() {
       last = 0; inp = { l: 0, r: 0, j: 0 };
@@ -3197,8 +3542,8 @@ GM.couloir = (() => {
       const resume = R0.active && R0.kid === S.cur;
       if (!resume) fresh(); load(R0.lv); hudC(); R0.pause = 1;
       if (resume && (R0.lives <= 0 || R0.waitUntil)) gate();
-      else if (resume) gOv(`<div style="font-size:2.6rem">🚪</div><h3>Ta partie t’attendait</h3><p>Tu en étais au couloir ${R0.lv + 1} sur ${CL_N}, avec ${R0.lives} cœur${R0.lives > 1 ? 's' : ''}.</p><div class="acts"><button class="btn" data-a="clgo">Reprendre</button><button class="btn ghost" data-a="clnew">Recommencer au début</button></div>`);
-      else gOv(`<div style="font-size:2.6rem">🚪</div><h3>Le couloir piégé</h3><p>${CL_N} couloirs. Va jusqu’à la porte, et méfie-toi de tout : rien n’est jamais ce qu’il paraît.</p><p class="small">◀ ▶ pour avancer, ⤒ pour sauter. Au clavier : flèches et espace.<br>3 cœurs. Un bloc <b>?</b> en donne un de plus si tu réponds juste. Tu peux aller réviser et revenir : ta partie reste là tant que tu ne fermes pas le site.</p><div class="acts"><button class="btn" data-a="clgo">C’est parti</button></div>${me().trophies['g-couloir'] ? `<p class="small muted">Ton record : couloir ${me().trophies['g-couloir']}.</p>` : ''}`);
+      else if (resume) gOv(`<div style="font-size:2.6rem">🚪</div><h3>Ta partie t’attendait</h3><p>Tu en étais au couloir ${R0.lv + 1} sur ${CL_N}, avec ${R0.lives} cœur${R0.lives > 1 ? 's' : ''}.</p><div class="acts"><button class="btn" data-a="clgo">Reprendre</button><button class="btn ghost" data-a="clpick">Choisir un couloir</button></div>`);
+      else { const B = best(); gOv(`<div style="font-size:2.6rem">🚪</div><h3>Le couloir piégé</h3><p>${CL_N} couloirs. Va jusqu’à la porte, et méfie-toi de tout : rien n’est jamais ce qu’il paraît.</p><p class="small">◀ ▶ pour avancer, ⤒ pour sauter. Au clavier : flèches et espace.<br>3 cœurs. Un bloc <b>?</b> en donne un de plus si tu réponds juste. Chaque couloir atteint reste ouvert : tu pourras toujours y revenir.</p><div class="acts">${B > 1 ? `<button class="btn" data-a="clat" data-l="${B}">Continuer au couloir ${B}</button><button class="btn ghost" data-a="clpick">Choisir un couloir</button><button class="btn ghost" data-a="clnew">Depuis le début</button>` : '<button class="btn" data-a="clgo">C’est parti</button>'}</div>`); }
       raf = requestAnimationFrame(loop);
     },
     stop() { cancelAnimationFrame(raf); R0.pause = 1; },
@@ -3211,6 +3556,8 @@ GM.couloir = (() => {
 GM.course = (() => {
   const W = 360, H = 600, LANE = [75, 180, 285]; let cv, g, raf, last, s;
   const VEH = { voiture: '🚗 Voiture', moto: '🏍️ Moto', kart: '🏎️ Kart' };
+  /* vitesse de départ, accélération, vitesse max, essence par seconde, cônes par seconde, ralenti pendant les questions */
+  const CPAR = { yvann: { v0: 170, acc: 1.6, vmax: 360, fuel: 1.8, cone: .55, slow: .55, hp: 3, step: 12 }, kyara: { v0: 140, acc: 1, vmax: 290, fuel: 1.4, cone: .42, slow: .5, hp: 4, step: 10 }, keyina: { v0: 110, acc: .5, vmax: 200, fuel: 1, cone: .3, slow: .45, hp: 5, step: 6 } };
   function drawVeh(x, y, kind, col) {
     g.save(); g.translate(x, y);
     if (kind === 'moto') { g.fillStyle = '#222'; g.fillRect(-5, -34, 10, 22); g.fillRect(-5, 14, 10, 22); g.fillStyle = col; g.beginPath(); g.roundRect(-11, -18, 22, 40, 8); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 2, 9, 0, 7); g.fill(); g.fillStyle = '#171A2B'; g.fillRect(-7, -1, 14, 4); }
@@ -3218,19 +3565,20 @@ GM.course = (() => {
     g.restore();
   }
   function start(kind) {
-    s = { kind, lane: 1, x: LANE[1], dist: 0, v: 220, fuel: 100, hp: 3, obs: [], coins: 0, nextGate: 6, gate: null, t: 0, over: 0, boost: 0, shake: 0, good: 0 };
+    const P = CPAR[S.cur] || CPAR.kyara; s = { kind, lane: 1, x: LANE[1], dist: 0, v: P.v0, P, fuel: 100, hp: P.hp, obs: [], coins: 0, nextGate: 4, gate: null, t: 0, over: 0, boost: 0, shake: 0, good: 0, slow: 1, inv: 0, lastObs: 0 };
     gOvOff(); last = 0; hudR();
   }
   function gate() { const q = gameQ({ plain: true }); const c = q.c.slice(0, 3); let a = q.a; if (a > 2) { c[2] = q.c[a]; a = 2; } s.gate = { q, c, a, y: -140 }; s.ask = q; const b = $('#rq'); if (!b) return; b.innerHTML = nb(`${q.p}${q.v && !/<svg|fig/.test(q.v) ? ' ' + strip(q.v) : ''}`); b.classList.add('on'); if (kid().voice) sayQ(q.raw || { p: q.p }); else if (q.say) say(q.say, q.lang); }
   function step(dt) {
-    if (!s || s.over || s.pause) return; s.t += dt; const sp = s.v * (s.boost > 0 ? 1.45 : 1); s.boost -= dt; s.dist += sp * dt; s.v = Math.min(520, s.v + dt * (S.cur === 'yvann' ? 5 : 2.5)); s.fuel -= dt * (S.cur === 'keyina' ? 1.6 : 2.6); s.shake = Math.max(0, s.shake - dt);
+    if (!s || s.over || s.pause) return; s.t += dt; const P = s.P, want = s.gate && !s.gate.done ? P.slow : 1; s.slow += (want - s.slow) * Math.min(1, dt * 3); s.inv -= dt;
+    const sp = s.v * s.slow * (s.boost > 0 ? 1.3 : 1); s.boost -= dt; s.dist += sp * dt; s.v = Math.min(P.vmax, s.v + dt * P.acc); if (!(s.gate && !s.gate.done)) s.fuel -= dt * P.fuel; s.shake = Math.max(0, s.shake - dt);
     s.x += (LANE[s.lane] - s.x) * Math.min(1, dt * 12);
     if (!s.gate && s.t > s.nextGate) gate();
-    { const lvn = 1 + Math.floor(s.dist / 6000); if (lvn > (s.lvn || 1)) { s.lvn = lvn; s.v = Math.min(560, s.v + 25); toast(`🏁 Niveau ${lvn} : ça accélère !`); gRecord('course-niv', lvn); } }
-    if (Math.random() < dt * (S.cur === 'keyina' ? .5 : .9) && !(s.gate && s.gate.y > -200 && s.gate.y < 120)) { const l = R(0, 2); s.obs.push({ l, y: -40, k: Math.random() < .3 ? 'coin' : 'cone' }); }
+    { const lvn = 1 + Math.floor(s.dist / 8000); if (lvn > (s.lvn || 1)) { s.lvn = lvn; s.v = Math.min(P.vmax, s.v + P.step); toast(`🏁 Niveau ${lvn} : un peu plus vite`); gRecord('course-niv', lvn); } }
+    if (!s.gate && s.t - s.lastObs > .9 && Math.random() < dt * P.cone * 2) { s.lastObs = s.t; const l = R(0, 2); s.obs.push({ l, y: -40, k: Math.random() < .35 ? 'coin' : 'cone' }); }
     for (const o of s.obs) o.y += sp * dt; s.obs = s.obs.filter(o => o.y < H + 60 && !o.gone);
-    for (const o of s.obs) if (o.l === s.lane && Math.abs(o.y - (H - 110)) < 40) { o.gone = 1; if (o.k === 'coin') { s.coins++; beep(1200, .07); } else { s.hp--; s.shake = .4; beep(120, .25, 'square'); if (s.hp <= 0) end('Trois chocs : la course s’arrête là.'); } }
-    if (s.gate) { s.gate.y += sp * dt; if (s.gate.y > H - 150 && !s.gate.done) { s.gate.done = 1; const ok = s.lane === s.gate.a; $('#rq') && $('#rq').classList.remove('on'); if (ok) { s.fuel = Math.min(100, s.fuel + 35); s.boost = 1.6; s.good++; beep(988, .15); toast('⛽ Plein d’essence et turbo !'); } else { s.fuel -= 12; s.shake = .3; beep(180, .3, 'sawtooth'); toast(`Raté : c’était « ${strip(s.gate.c[s.gate.a])} »`); } } if (s.gate.y > H + 80) { s.gate = null; s.nextGate = s.t + (S.cur === 'keyina' ? 9 : 7); } }
+    for (const o of s.obs) if (o.l === s.lane && Math.abs(o.y - (H - 110)) < 40) { o.gone = 1; if (o.k === 'coin') { s.coins++; beep(1200, .07); } else if (s.inv <= 0) { s.hp--; s.inv = 1; s.shake = .4; beep(120, .25, 'square'); if (s.hp <= 0) end('Trop de chocs : la course s’arrête là.'); } }
+    if (s.gate) { s.gate.y += sp * dt; if (s.gate.y > H - 150 && !s.gate.done) { s.gate.done = 1; const ok = s.lane === s.gate.a; $('#rq') && $('#rq').classList.remove('on'); if (ok) { s.fuel = Math.min(100, s.fuel + 40); s.boost = 1.2; s.good++; beep(988, .15); toast('⛽ Plein d’essence et turbo !'); } else { s.fuel -= 12; s.shake = .3; beep(180, .3, 'sawtooth'); toast(`Raté : c’était « ${strip(s.gate.c[s.gate.a])} »`); } } if (s.gate.y > H + 80) { s.gate = null; s.nextGate = s.t + (S.cur === 'keyina' ? 8 : 6); } }
     if (s.fuel <= 0) end('Panne sèche ! Les bonnes réponses remplissent le réservoir.');
     hudR();
   }
@@ -3243,10 +3591,12 @@ GM.course = (() => {
     const sh = s.shake > 0 ? Math.sin(s.t * 80) * 6 : 0; g.save(); g.translate(sh, 0);
     if (s.gate) { const gy = s.gate.y; s.gate.c.forEach((c, i) => { g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.roundRect(LANE[i] - 48, gy - 26, 96, 52, 12); g.fill(); g.fillStyle = '#171A2B'; const t = strip(c); g.font = `700 ${t.length > 7 ? 15 : 22}px Lexend, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, LANE[i], gy + 1); }); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(24, gy + 30, W - 48, 6); }
     for (const o of s.obs) { if (o.k === 'coin') { g.fillStyle = '#FFC531'; g.beginPath(); g.arc(LANE[o.l], o.y, 14, 0, 7); g.fill(); g.fillStyle = '#B07A00'; g.font = '700 14px Lexend'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', LANE[o.l], o.y + 1); } else { g.fillStyle = '#FF7A1A'; g.beginPath(); g.moveTo(LANE[o.l], o.y - 22); g.lineTo(LANE[o.l] + 18, o.y + 18); g.lineTo(LANE[o.l] - 18, o.y + 18); g.fill(); g.fillStyle = '#fff'; g.fillRect(LANE[o.l] - 9, o.y - 2, 18, 5); } }
+    if (s.slow < .9) { g.fillStyle = 'rgba(120,200,255,.12)'; g.fillRect(24, 0, W - 48, H); }
+    if (s.inv > 0 && Math.floor(s.t * 10) % 2) { g.restore(); return; }
     drawVeh(s.x, H - 110, s.kind, kid().accent); if (s.boost > 0) { g.fillStyle = 'rgba(255,180,0,.7)'; g.beginPath(); g.moveTo(s.x - 10, H - 62); g.lineTo(s.x + 10, H - 62); g.lineTo(s.x, H - 30 - Math.random() * 14); g.fill(); }
     g.restore();
   }
-  const hudR = () => s && hud(`<span>${hearts(s.hp)}</span><span class="fuel"><i style="width:${Math.max(0, s.fuel)}%"></i></span><span>Niv. ${1 + Math.floor(s.dist / 6000)}</span>`);
+  const hudR = () => s && hud(`<span>${hearts(s.hp)}</span><span class="fuel"><i style="width:${Math.max(0, s.fuel)}%"></i></span><span>Niv. ${1 + Math.floor(s.dist / 8000)}</span>`);
   const loop = ts => { const dt = Math.min(.033, (ts - (last || ts)) / 1000); last = ts; step(dt); draw(); raf = requestAnimationFrame(loop); };
   const turn = d => { if (s && !s.over) s.lane = Math.max(0, Math.min(2, s.lane + d)); };
   A.rgo = d => start(d.k);
@@ -3258,7 +3608,7 @@ GM.course = (() => {
       $('#bl').addEventListener('pointerdown', e => { e.preventDefault(); turn(-1); }); $('#br').addEventListener('pointerdown', e => { e.preventDefault(); turn(1); });
       cv.addEventListener('pointerdown', e => { const b = cv.getBoundingClientRect(); turn(e.clientX - b.left < b.width / 2 ? -1 : 1); });
       keys({ ArrowLeft: v => v && turn(-1), ArrowRight: v => v && turn(1), a: v => v && turn(-1), d: v => v && turn(1), q: v => v && turn(-1) });
-      gOv(`<div style="font-size:2.6rem">🏁</div><h3>La grande course</h3><p>Change de voie avec ◀ ▶ (ou en touchant la route). Quand une question apparaît, passe par la porte de la bonne réponse : plein d’essence et turbo. Évite les cônes, attrape les étoiles.</p><p><b>Choisis ton véhicule</b></p><div class="acts">${Object.entries(VEH).map(([k, v]) => `<button class="btn" data-a="rgo" data-k="${k}">${v}</button>`).join('')}</div>`);
+      gOv(`<div style="font-size:2.6rem">🏁</div><h3>La grande course</h3><p>Change de voie avec ◀ ▶ (ou en touchant la route). Quand une question apparaît, tout ralentit : prends le temps de lire, puis passe par la porte de la bonne réponse pour faire le plein. Évite les cônes, attrape les étoiles.</p><p><b>Choisis ton véhicule</b></p><div class="acts">${Object.entries(VEH).map(([k, v]) => `<button class="btn" data-a="rgo" data-k="${k}">${v}</button>`).join('')}</div>`);
       raf = requestAnimationFrame(loop);
     },
     stop() { cancelAnimationFrame(raf); },
@@ -3271,7 +3621,7 @@ GM.course = (() => {
 const R1 = { lives: 3, pause: 1, waitUntil: 0 };
 GM.chemin = (() => {
   const W = 640, H = 360, GY = 290; let cv, g, raf, last, s;
-  const reset = lv => { s = { lv, goal: Math.min(30, 4 + lv * 2), y: GY, vy: 0, x: 0, obs: [], stars: 0, t: 0, inv: 0, next: 1.2, sp: (S.cur === 'keyina' ? 170 : 240) + lv * 8 }; };
+  const reset = lv => { s = { lv, goal: Math.min(30, 4 + lv * 2), y: GY, vy: 0, x: 0, obs: [], stars: 0, t: 0, inv: 0, next: 1.2, sp: Math.min(360, (S.cur === 'keyina' ? 150 : S.cur === 'kyara' ? 195 : 225) + lv * 6) }; };
   const jump = () => { if (!s || R1.pause) return; if (s.y >= GY - .5) { s.vy = -620; beep(600, .07); } };
   const gate = () => livesGate(R1, () => { hudK(); }, 'chemin');
   function step(dt) {
@@ -3326,8 +3676,8 @@ GM.taupe = (() => {
     const left = s.end - Date.now(); hud(`<span>⏱ ${Math.ceil(Math.max(0, left) / 1000)} s</span><span>⭐ ${s.pts} / ${s.goal}</span>`);
     if (left <= 0) { clearInterval(iv); gRecord('taupe', s.lv); lvEnd('taupe', s.lv, s.pts >= s.goal, `${s.pts} point${s.pts > 1 ? 's' : ''} sur ${s.goal}. ${s.miss ? `${s.miss} taupe${s.miss > 1 ? 's' : ''} tapée${s.miss > 1 ? 's' : ''} par erreur.` : 'Aucune erreur !'}`, 'tgo'); return; }
     const now = Date.now(); let ch = 0; s.holes.forEach((h, i) => { if (h && now > h.until) { s.holes[i] = null; ch = 1; } });
-    const speed = (S.cur === 'keyina' ? .07 : .1) * (1 + s.lv * .06) + (45000 - left) / 45000 * .05;
-    if (Math.random() < speed * 2.2) { const free = s.holes.map((h, i) => h ? -1 : i).filter(i => i >= 0); if (free.length) { const i = pick(free), [txt, ok] = s.rule.gen(); s.holes[i] = { txt, ok: !!ok, until: now + Math.max(700, (S.cur === 'keyina' ? 2600 : 1700) - s.lv * 60) }; ch = 1; } }
+    const speed = (S.cur === 'keyina' ? .06 : .085) * (1 + s.lv * .05) + (45000 - left) / 45000 * .03;
+    if (Math.random() < speed * 2.2) { const free = s.holes.map((h, i) => h ? -1 : i).filter(i => i >= 0); if (free.length) { const i = pick(free), [txt, ok] = s.rule.gen(); s.holes[i] = { txt, ok: !!ok, until: now + Math.max(1100, (S.cur === 'keyina' ? 3000 : S.cur === 'kyara' ? 2300 : 2000) - s.lv * 45) }; ch = 1; } }
     if (ch) draw();
   }
   function draw() { if (!$('#tg')) return; $('#tg').innerHTML = s.holes.map((h, i) => `<button class="hole ${h ? 'up' : ''}" data-a="thit" data-i="${i}"><span class="mole">${h ? `<em>${esc(String(h.txt))}</em>` : ''}</span></button>`).join(''); }
@@ -3351,7 +3701,7 @@ GM.ballons = (() => {
   function round(lv) { const r = rule(); s = { lv, goal: 4 + lv * 2, r, b: [], pts: 0, miss: 0, t: 0, dur: 45, next: 0 }; if (!$('#br2')) return; $('#br2').textContent = `Niveau ${lv} : ${r.r}`; if (kid().voice) say(r.r); else if (r.say) say(r.say, 'en-GB'); last = 0; }
   function step(dt) {
     if (!s || s.done) return; s.t += dt; const st = $('#bst'); if (!st) return; const H = st.clientHeight || 500, W = st.clientWidth || 360;
-    if (s.t > s.next) { const [txt, ok] = s.r.gen(); const el = document.createElement('button'); el.className = 'balloon'; el.style.setProperty('--b', pick(COLS)); el.innerHTML = `<span>${esc(String(txt))}</span>`; const b = { el, ok: !!ok, x: 20 + Math.random() * (W - 90), y: H + 20, v: (S.cur === 'keyina' ? 45 : 70) * (1 + s.lv * .05) + Math.random() * 40, w: Math.random() * 6 }; el.onpointerdown = e => { e.preventDefault(); pop(b); }; st.appendChild(el); s.b.push(b); s.next = s.t + Math.max(.4, (S.cur === 'keyina' ? 1.1 : .8) - s.lv * .03); }
+    if (s.t > s.next) { const [txt, ok] = s.r.gen(); const el = document.createElement('button'); el.className = 'balloon'; el.style.setProperty('--b', pick(COLS)); el.innerHTML = `<span>${esc(String(txt))}</span>`; const b = { el, ok: !!ok, x: 20 + Math.random() * (W - 90), y: H + 20, v: Math.min(150, 60 * gEase() * (1 + s.lv * .04)) + Math.random() * 25, w: Math.random() * 6 }; el.onpointerdown = e => { e.preventDefault(); pop(b); }; st.appendChild(el); s.b.push(b); s.next = s.t + Math.max(.55, (S.cur === 'keyina' ? 1.2 : .95) - s.lv * .025); }
     for (const b of s.b) { b.y -= b.v * dt; b.el.style.transform = `translate(${b.x + Math.sin(s.t * 2 + b.w) * 10}px, ${b.y}px)`; if (b.y < -120) { b.el.remove(); b.gone = 1; } }
     s.b = s.b.filter(b => !b.gone);
     hud(`<span>⏱ ${Math.ceil(Math.max(0, s.dur - s.t))} s</span><span>🎈 ${s.pts} / ${s.goal}</span>`);
@@ -3374,7 +3724,7 @@ GM.serpent = (() => {
   function place() { const w = s.w.word; s.items = []; const need = w[s.k]; const used = new Set(s.body.map(c => c.join())); const free = () => { let c; do c = [R(0, N - 1), R(0, N - 1)]; while (used.has(c.join()) || s.items.some(i => i.c.join() === c.join())); return c; }; s.items.push({ c: free(), l: need }); for (let i = 0; i < Math.min(4, 2 + Math.floor(s.lv / 3)); i++) s.items.push({ c: free(), l: pick('ABCDEFGILMNOPRSTUVÉ'.split('').filter(x => x !== need)) }); }
   const wordBar = () => { if ($('#sw')) $('#sw').innerHTML = `<span>${s.w.show}</span><b>${s.w.word.split('').map((c, i) => `<i class="${i < s.k ? 'on' : ''}">${i < s.k ? c : '_'}</i>`).join('')}</b><small>Niveau ${s.lv} · mot ${s.done + 1} sur 3</small>`; };
   function newWord() { s.w = pickWord(); s.k = 0; place(); wordBar(); say(s.w.say, s.w.lang); }
-  const speed = () => Math.max(110, (S.cur === 'keyina' ? 400 : S.cur === 'kyara' ? 300 : 230) - (s.lv - 1) * 12);
+  const speed = () => Math.max(150, (S.cur === 'keyina' ? 420 : S.cur === 'kyara' ? 330 : 270) - (s.lv - 1) * 8);
   function start(lv) { s = { lv, done: 0, body: [[5, 6], [4, 6], [3, 6]], dir: [1, 0], nd: [1, 0] }; R2.lives = 3; R2.pause = 0; newWord(); clearInterval(iv); iv = setInterval(tick, speed()); hudS(); }
   function tick() {
     if (R2.pause || !document.body.contains(cv)) return; s.dir = s.nd; const h = s.body[0], n = [(h[0] + s.dir[0] + N) % N, (h[1] + s.dir[1] + N) % N];
@@ -3427,7 +3777,7 @@ GM.stroop = (() => {
 })();
 GM.feuvert = (() => {
   let s, to, iv;
-  function spawn() { if (!s || s.done) return; const st = $('#fv'); if (!st) return; const p = Math.random(), kind = s.lv > 6 && p > .82 ? 'y' : p < .68 ? 'g' : 'r', el = document.createElement('button'); el.className = 'fvdot ' + kind; el.style.left = (8 + Math.random() * 76) + '%'; el.style.top = (8 + Math.random() * 70) + '%'; const life = Math.max(550, (S.cur === 'keyina' ? 1800 : 1200) - s.lv * 45); el.onpointerdown = e => { e.preventDefault(); if (el.dataset.x) return; el.dataset.x = 1; if (kind === 'g') { s.pts++; beep(900, .05); el.classList.add('hit'); } else { s.err++; beep(150, .2, 'square'); el.classList.add('bad'); } setTimeout(() => el.remove(), 200); }; st.appendChild(el); setTimeout(() => { if (!el.dataset.x && kind === 'g') s.slow++; el.remove(); }, life); to = setTimeout(spawn, Math.max(250, 650 - s.lv * 30) + Math.random() * 400); }
+  function spawn() { if (!s || s.done) return; const st = $('#fv'); if (!st) return; const p = Math.random(), kind = s.lv > 6 && p > .82 ? 'y' : p < .68 ? 'g' : 'r', el = document.createElement('button'); el.className = 'fvdot ' + kind; el.style.left = (8 + Math.random() * 76) + '%'; el.style.top = (8 + Math.random() * 70) + '%'; const life = Math.max(750, (S.cur === 'keyina' ? 2000 : S.cur === 'kyara' ? 1550 : 1350) - s.lv * 35); el.onpointerdown = e => { e.preventDefault(); if (el.dataset.x) return; el.dataset.x = 1; if (kind === 'g') { s.pts++; beep(900, .05); el.classList.add('hit'); } else { s.err++; beep(150, .2, 'square'); el.classList.add('bad'); } setTimeout(() => el.remove(), 200); }; st.appendChild(el); setTimeout(() => { if (!el.dataset.x && kind === 'g') s.slow++; el.remove(); }, life); to = setTimeout(spawn, Math.max(380, 760 - s.lv * 22) / gEase() + Math.random() * 400); }
   A.fvgo = d => { gOvOff(); s = { lv: +d.l || glv('feuvert'), pts: 0, err: 0, slow: 0, end: Date.now() + 40000 }; s.goal = 8 + s.lv * 2; spawn(); clearInterval(iv); iv = setInterval(() => { const l = s.end - Date.now(), sc = s.pts - s.err * 2; hud(`<span>⏱ ${Math.ceil(Math.max(0, l) / 1000)} s</span><span>🟢 ${sc} / ${s.goal}</span>`); if (l <= 0) { clearInterval(iv); clearTimeout(to); s.done = 1; gRecord('feuvert', s.lv); lvEnd('feuvert', s.lv, sc >= s.goal, `Score ${sc} sur ${s.goal} : ${s.pts} verts touchés, ${s.err} erreur${s.err > 1 ? 's' : ''}, ${s.slow} vert${s.slow > 1 ? 's' : ''} manqué${s.slow > 1 ? 's' : ''}.${s.lv > 6 ? ' Attention : les jaunes, on ne les touche pas non plus.' : ''}`, 'fvgo'); } }, 100); };
   return { mount() { $('#gst').innerHTML = '<div class="trule">Touche les verts. Jamais les rouges !</div><div class="fvst" id="fv"></div>'; lvStart('feuvert', '🚦', 'Feu vert, feu rouge', 'Touche vite les ronds verts. Les rouges, surtout pas : ton cerveau doit freiner. Plus tard, des jaunes viendront te piéger.', 'fvgo'); }, stop() { clearInterval(iv); clearTimeout(to); } };
 })();
@@ -3655,12 +4005,12 @@ GM.navale = (() => {
 const R3 = { lives: 3, pause: 1, waitUntil: 0 };
 GM.envol = (() => {
   const W = 400, H = 600; let cv, g, raf, last, s;
-  function start(lv) { s = { lv, goal: 6 + lv * 3, y: H / 2, vy: 0, cols: [], passed: 0, t: 0, inv: 0, next: .8, sp: 140 + lv * 7, gap: Math.max(140, 230 - lv * 6) }; R3.pause = 0; }
-  const flap = () => { if (!s || R3.pause) return; s.vy = -330; beep(700, .03); };
+  function start(lv) { const e = gEase(); s = { lv, goal: Math.min(40, 5 + lv * 2), y: H / 2, vy: 0, cols: [], passed: 0, t: 0, inv: 0, next: 1.2, sp: Math.min(240, (115 + lv * 5) * (.6 + e * .4)), gap: Math.max(165, 255 - lv * 5) + (1 - e) * 80, gr: 760 - (1 - e) * 300 }; R3.pause = 0; }
+  const flap = () => { if (!s || R3.pause) return; s.vy = -300 + (1 - gEase()) * 60; beep(700, .03); };
   const gate = () => livesGate(R3, () => { hudE(); if (s) { s.cols = []; s.y = H / 2; s.vy = 0; s.inv = 1.5; } }, 'envol');
   function step(dt) {
-    if (!s || R3.pause) return; s.t += dt; s.vy += 900 * dt; s.y += s.vy * dt; s.inv -= dt;
-    if (s.t > s.next) { s.cols.push({ x: W + 40, gy: 90 + Math.random() * (H - 180 - s.gap), done: 0 }); s.next = s.t + Math.max(1.1, 1.9 - s.lv * .03); }
+    if (!s || R3.pause) return; s.t += dt; s.vy += s.gr * dt; s.y += s.vy * dt; s.inv -= dt;
+    if (s.t > s.next) { s.cols.push({ x: W + 40, gy: 90 + Math.random() * (H - 180 - s.gap), done: 0 }); s.next = s.t + Math.max(1.4, 2.1 - s.lv * .025); }
     for (const c of s.cols) { c.x -= s.sp * dt; if (!c.done && c.x < 100 - 30) { c.done = 1; s.passed++; beep(1000, .04); if (s.passed >= s.goal) { R3.pause = 1; gRecord('envol', s.lv); return lvEnd('envol', s.lv, 1, `Syn a traversé ${s.goal} colonnes d’astéroïdes !`, 'engo'); } } }
     s.cols = s.cols.filter(c => c.x > -80);
     const hitCol = s.cols.some(c => Math.abs(c.x - 100) < 44 && (s.y - 22 < c.gy || s.y + 22 > c.gy + s.gap));
@@ -3684,13 +4034,150 @@ GM.envol = (() => {
 GM.tour = (() => {
   const W = 360, H = 600, BH = 26; let cv, g, raf, last, s;
   const COLS = ['#F06CB0', '#B57BFF', '#6A4DF4', '#3D8BFF', '#0BC5D6', '#11A368', '#F5C518', '#F28C28', '#E5484D'];
-  function start(lv) { s = { lv, goal: 6 + lv * 2, st: [{ x: 90, w: 180 }], cur: { x: 0, w: 180, dir: 1 }, sp: 120 + lv * 12, cam: 0, fall: [], over: 0, t: 0 }; }
-  function dropB() { if (!s || s.over) return; const top = s.st[s.st.length - 1], c = s.cur, l = Math.max(c.x, top.x), r = Math.min(c.x + c.w, top.x + top.w); if (r - l <= 2) { s.over = 1; s.fall.push({ x: c.x, w: c.w, y: s.st.length, vy: 0 }); beep(150, .3, 'square'); return setTimeout(() => lvEnd('tour', s.lv, 0, `Raté ! Ta tour fait ${s.st.length - 1} étage${s.st.length > 2 ? 's' : ''} sur ${s.goal}.`, 'togo'), 700); } if (c.x < l) s.fall.push({ x: c.x, w: l - c.x, y: s.st.length, vy: 0 }); if (c.x + c.w > r) s.fall.push({ x: r, w: c.x + c.w - r, y: s.st.length, vy: 0 }); const perfect = Math.abs(c.x - top.x) < 4; s.st.push(perfect ? { x: top.x, w: top.w } : { x: l, w: r - l }); beep(perfect ? 1200 : 600 + s.st.length * 20, .06); if (perfect) toast('✨ Parfait !'); if (s.st.length - 1 >= s.goal) { s.over = 1; gRecord('tour', s.lv); return setTimeout(() => lvEnd('tour', s.lv, 1, `Une tour de ${s.goal} étages !`, 'togo'), 400); } s.cur = { x: s.cur.dir > 0 ? -s.st[s.st.length - 1].w : W, w: s.st[s.st.length - 1].w, dir: s.cur.dir > 0 ? 1 : -1 }; s.sp += 6; }
+  function start(lv) { s = { lv, goal: Math.min(30, 5 + lv * 2), st: [{ x: 90, w: 180 }], cur: { x: 0, w: 180, dir: 1 }, sp: Math.min(330, (95 + lv * 8) * gEase()), cam: 0, fall: [], over: 0, t: 0 }; }
+  function dropB() { if (!s || s.over) return; const top = s.st[s.st.length - 1], c = s.cur, l = Math.max(c.x, top.x), r = Math.min(c.x + c.w, top.x + top.w); if (r - l <= 2) { s.over = 1; s.fall.push({ x: c.x, w: c.w, y: s.st.length, vy: 0 }); beep(150, .3, 'square'); return setTimeout(() => lvEnd('tour', s.lv, 0, `Raté ! Ta tour fait ${s.st.length - 1} étage${s.st.length > 2 ? 's' : ''} sur ${s.goal}.`, 'togo'), 700); } const tol = 4 + (1 - gEase()) * 14, perfect = Math.abs(c.x - top.x) < tol; if (!perfect) { if (c.x < l) s.fall.push({ x: c.x, w: l - c.x, y: s.st.length, vy: 0 }); if (c.x + c.w > r) s.fall.push({ x: r, w: c.x + c.w - r, y: s.st.length, vy: 0 }); } s.st.push(perfect ? { x: top.x, w: top.w } : { x: l, w: r - l }); beep(perfect ? 1200 : 600 + s.st.length * 20, .06); if (perfect) toast('✨ Parfait !'); if (s.st.length - 1 >= s.goal) { s.over = 1; gRecord('tour', s.lv); return setTimeout(() => lvEnd('tour', s.lv, 1, `Une tour de ${s.goal} étages !`, 'togo'), 400); } s.cur = { x: s.cur.dir > 0 ? -s.st[s.st.length - 1].w : W, w: s.st[s.st.length - 1].w, dir: s.cur.dir > 0 ? 1 : -1 }; s.sp = Math.min(360, s.sp + 4 * gEase()); }
   function step(dt) { if (!s) return; s.t += dt; if (!s.over) { const c = s.cur; c.x += c.dir * s.sp * dt; if (c.x + c.w > W + 20 && c.dir > 0) c.dir = -1; if (c.x < -20 && c.dir < 0) c.dir = 1; } for (const f of s.fall) { f.vy += 30 * dt; f.y -= f.vy * dt; } const want = Math.max(0, s.st.length - 14) * BH; s.cam += (want - s.cam) * Math.min(1, dt * 4); }
   function draw() { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3A1240'); gr.addColorStop(1, '#F06CB0'); g.fillStyle = gr; g.fillRect(0, 0, W, H); if (!s) return; const Y = i => H - 40 - (i + 1) * BH + s.cam; g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, Y(-1), W, 60); s.st.forEach((b, i) => { g.fillStyle = COLS[i % COLS.length]; g.fillRect(b.x, Y(i), b.w, BH - 2); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(b.x, Y(i), b.w, 4); }); if (!s.over) { g.fillStyle = COLS[s.st.length % COLS.length]; g.fillRect(s.cur.x, Y(s.st.length), s.cur.w, BH - 2); } for (const f of s.fall) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(f.x, Y(f.y), f.w, BH - 2); } g.fillStyle = '#fff'; g.font = '700 22px Lexend, sans-serif'; g.textAlign = 'left'; g.fillText(`Niveau ${s.lv} · ${s.st.length - 1} / ${s.goal}`, 14, 32); }
   const loop = ts => { const dt = Math.min(.033, (ts - (last || ts)) / 1000); last = ts; step(dt); draw(); raf = requestAnimationFrame(loop); };
   A.togo = d => { gOvOff(); start(+d.l || glv('tour')); hud(''); };
   return { mount() { s = null; last = 0; $('#gst').innerHTML = '<div class="g-wrap tall"></div><div class="pad"><span class="sp"></span><button class="pb jump wide" id="bj">Poser</button><span class="sp"></span></div>'; cv = canvasIn($('.g-wrap'), W, H); g = cv.getContext('2d'); cv.addEventListener('pointerdown', e => { e.preventDefault(); dropB(); }); $('#bj').addEventListener('pointerdown', e => { e.preventDefault(); dropB(); }); keys({ ' ': v => v && dropB() }); lvStart('tour', '🏗️', 'La tour', GMAP.tour.d, 'togo'); raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); } };
+})();
+
+/* =========================================================
+   LES DIFFÉRENCES : deux images, des différences subtiles à trouver
+   le plus vite possible. Les illustrations viennent du fichier
+   differences.js (à côté de index.html) ; sans lui, le jeu dessine
+   ses propres paysages. Les différences sont fabriquées par le jeu :
+   un objet change de couleur, disparaît, grossit, se déplace ou se
+   dédouble. Chaque niveau donne toujours les mêmes différences.
+   ========================================================= */
+GAMES.push({ id: 'differences', t: 'Les différences', e: '🔍', c: '#0E9F6E', c2: '#0B2E2A', d: 'Deux images presque pareilles. Trouve les différences le plus vite possible : ton sens de l’observation va devenir redoutable.', cat: 'focus' });
+GMAP.differences = GAMES[GAMES.length - 1];
+const DIFF = { imgs: null };
+function diffLoad(cb) {
+  if (DIFF.imgs) return cb(DIFF.imgs);
+  if (window.DIFF_IMGS) return cb(DIFF.imgs = window.DIFF_IMGS);
+  const s = document.createElement('script'); s.src = 'differences.js';
+  s.onload = () => cb(DIFF.imgs = window.DIFF_IMGS || []); s.onerror = () => cb(DIFF.imgs = []);
+  document.head.appendChild(s);
+}
+/* un paysage dessiné, quand il n'y a pas d'illustrations */
+function diffScene(r, W = 720, H = 520) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), P = a => a[Math.floor(r() * a.length)];
+  const sky = g.createLinearGradient(0, 0, 0, H * .6); sky.addColorStop(0, P(['#7CC6F2', '#9AD8FF', '#FFC9A8'])); sky.addColorStop(1, '#E8F6FF'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#FFD23F'; g.beginPath(); g.arc(W * (.1 + r() * .8), 70 + r() * 40, 38, 0, 7); g.fill();
+  for (let i = 0; i < 3; i++) { const x = r() * W, y = 40 + r() * 90; g.fillStyle = '#fff'; [[0, 0, 34], [30, -12, 28], [58, 2, 30]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(x + dx, y + dy, rr, 0, 7); g.fill(); }); }
+  g.fillStyle = '#7CC46A'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 40) g.lineTo(x, H * .6 - Math.sin(x / 90 + r()) * 18); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  g.fillStyle = '#5DAE4F'; g.fillRect(0, H * .8, W, H * .2);
+  for (let i = 0; i < 2; i++) { const x = 60 + i * 330 + r() * 120, y = H * .44, w = 150, h = 110; g.fillStyle = P(['#F4D9B0', '#F7C6C6', '#CFE3F7', '#FFF0B8']); g.fillRect(x, y, w, h); g.fillStyle = P(['#C0392B', '#8E5A3A', '#3D4EEB']); g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + w / 2, y - 70); g.lineTo(x + w + 14, y); g.fill(); g.fillStyle = '#8E5A3A'; g.fillRect(x + w * .4, y + 50, 30, 60); g.fillStyle = '#FFD23F'; g.beginPath(); g.arc(x + w * .4 + 24, y + 82, 3, 0, 7); g.fill(); g.fillStyle = '#9AD8FF'; [[16, 20], [w - 46, 20]].forEach(([dx, dy]) => { g.fillRect(x + dx, y + dy, 30, 26); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(x + dx, y + dy, 30, 26); }); g.fillStyle = '#7A4B33'; g.fillRect(x + w * .72, y - 58, 16, 30); }
+  for (let i = 0; i < 4; i++) { const x = 30 + r() * (W - 60), y = H * .62 + r() * 40; g.fillStyle = '#7A4B33'; g.fillRect(x - 7, y, 14, 60); g.fillStyle = P(['#3E9B45', '#4CAF50', '#2E7D32']); g.beginPath(); g.arc(x, y - 10, 38, 0, 7); g.fill(); for (let k = 0; k < 4; k++) { g.fillStyle = P(['#E5484D', '#F28C28', '#FFD23F']); g.beginPath(); g.arc(x - 22 + r() * 44, y - 30 + r() * 36, 6, 0, 7); g.fill(); } }
+  for (let i = 0; i < 12; i++) { const x = r() * W, y = H * .82 + r() * H * .15; g.fillStyle = '#3E9B45'; g.fillRect(x - 1.5, y, 3, 16); g.fillStyle = P(['#F06CB0', '#FFD23F', '#B57BFF', '#FFFFFF', '#E5484D']); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; g.beginPath(); g.arc(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 5, 0, 7); g.fill(); } g.fillStyle = '#F28C28'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
+  g.strokeStyle = '#333'; g.lineWidth = 3; for (let i = 0; i < 4; i++) { const x = r() * W, y = 60 + r() * 120; g.beginPath(); g.moveTo(x - 10, y); g.quadraticCurveTo(x - 5, y - 8, x, y); g.quadraticCurveTo(x + 5, y - 8, x + 10, y); g.stroke(); }
+  return c;
+}
+/* fabrique les différences sur une copie de l'image, comme un illustrateur :
+   on travaille par petites pastilles aux bords fondus, choisies là où il y a des détails.
+   - efface : un détail est recouvert par un morceau de décor voisin,
+   - ajout : un détail est recopié ailleurs, sur un fond qui lui ressemble,
+   - couleur : un objet change de teinte,
+   - miroir, tourne, grossit : un détail est retourné, pivoté ou agrandi.
+   Chaque modification est vérifiée : si elle ne se voit pas assez, on l'annule. */
+function diffMake(src, n, lv, r, young) {
+  const W = src.width, H = src.height, A = document.createElement('canvas'), B = document.createElement('canvas'); A.width = B.width = W; A.height = B.height = H;
+  const ga = A.getContext('2d', { willReadFrequently: true }), gb = B.getContext('2d', { willReadFrequently: true }); ga.drawImage(src, 0, 0, W, H); gb.drawImage(src, 0, 0, W, H);
+  let o; try { o = ga.getImageData(0, 0, W, H); } catch (e) { return { A, B, spots: [] }; }
+  const D = o.data, M = gb.getImageData(0, 0, W, H), d = M.data;
+  /* carte des détails (sur une image réduite) et sommes cumulées pour mesurer vite une zone */
+  const f = 2, w = Math.floor(W / f) - 1, h = Math.floor(H / f) - 1, w1 = w + 1, IG = new Float64Array(w1 * (h + 1)), IC = [0, 1, 2].map(() => new Float64Array(w1 * (h + 1)));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * f * W + x * f) * 4, j = i + f * 4, k = i + f * W * 4; let g = 0; for (let c = 0; c < 3; c++) g += Math.abs(D[i + c] - D[j + c]) + Math.abs(D[i + c] - D[k + c]); const q = (y + 1) * w1 + x + 1; IG[q] = g + IG[q - w1] + IG[q - 1] - IG[q - w1 - 1]; for (let c = 0; c < 3; c++) IC[c][q] = D[i + c] + IC[c][q - w1] + IC[c][q - 1] - IC[c][q - w1 - 1]; }
+  const sum = (I, x0, y0, x1, y1) => { x0 = Math.max(0, Math.min(w, Math.round(x0 / f))); x1 = Math.max(0, Math.min(w, Math.round(x1 / f))); y0 = Math.max(0, Math.min(h, Math.round(y0 / f))); y1 = Math.max(0, Math.min(h, Math.round(y1 / f))); return [I[y1 * w1 + x1] - I[y0 * w1 + x1] - I[y1 * w1 + x0] + I[y0 * w1 + x0], Math.max(1, (x1 - x0) * (y1 - y0))]; };
+  const gIn = (x, y, rr) => { const [s2, a] = sum(IG, x - rr, y - rr, x + rr, y + rr); return s2 / a; };
+  const gRing = (x, y, r1, r2) => { const [s1, a1] = sum(IG, x - r1, y - r1, x + r1, y + r1), [s2, a2] = sum(IG, x - r2, y - r2, x + r2, y + r2); return (s2 - s1) / Math.max(1, a2 - a1); };
+  const cIn = (x, y, rr) => IC.map(I => { const [s2, a] = sum(I, x - rr, y - rr, x + rr, y + rr); return s2 / a; });
+  const cRing = (x, y, r1, r2) => IC.map(I => { const [s1, a1] = sum(I, x - r1, y - r1, x + r1, y + r1), [s2, a2] = sum(I, x - r2, y - r2, x + r2, y + r2); return (s2 - s1) / Math.max(1, a2 - a1); });
+  const cd = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const gm = IG[h * w1 + w] / (w * h);
+  /* couleur moyenne et régularité sur un cercle, ou dans un disque */
+  const stat = pts => { const c = [0, 0, 0]; let n2 = 0; for (const [px, py] of pts) { if (px < 0 || py < 0 || px >= W || py >= H) continue; const j = ((py | 0) * W + (px | 0)) * 4; c[0] += D[j]; c[1] += D[j + 1]; c[2] += D[j + 2]; n2++; } if (!n2) return { c, dev: 999 }; c[0] /= n2; c[1] /= n2; c[2] /= n2; let v = 0; for (const [px, py] of pts) { if (px < 0 || py < 0 || px >= W || py >= H) continue; const j = ((py | 0) * W + (px | 0)) * 4; v += Math.abs(D[j] - c[0]) + Math.abs(D[j + 1] - c[1]) + Math.abs(D[j + 2] - c[2]); } return { c, dev: v / n2 }; };
+  const circ = (x, y, rad, k = 40) => stat(Array.from({ length: k }, (_, i) => [x + Math.cos(i / k * 6.283) * rad, y + Math.sin(i / k * 6.283) * rad]));
+  const disk = (x, y, rad) => stat([[x, y], ...[.35, .7, 1].flatMap((t, m) => Array.from({ length: 8 + m * 8 }, (_, i) => [x + Math.cos(i / (8 + m * 8) * 6.283) * rad * t, y + Math.sin(i / (8 + m * 8) * 6.283) * rad * t]))]);
+  const base = Math.min(W, H) * (young ? .075 : lv < 4 ? .064 : lv < 10 ? .054 : lv < 18 ? .046 : .04);
+  /* outils de dessin */
+  const smp = (x, y, out) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = (y0 * W + x0) * 4, j = i + 4, k = i + W * 4, l = k + 4; for (let c = 0; c < 3; c++) out[c] = (D[i + c] * (1 - fx) + D[j + c] * fx) * (1 - fy) + (D[k + c] * (1 - fx) + D[l + c] * fx) * fy; };
+  const wt = (dx, dy, rr) => { const t = Math.hypot(dx, dy) / rr; return t <= .78 ? 1 : t >= 1.22 ? 0 : (u => 1 - u * u * (3 - 2 * u))((t - .78) / .44); };
+  const bx = (cx, cy, rr) => ({ x0: Math.max(0, Math.floor(cx - rr * 1.25)), y0: Math.max(0, Math.floor(cy - rr * 1.25)), x1: Math.min(W, Math.ceil(cx + rr * 1.25)), y1: Math.min(H, Math.ceil(cy + rr * 1.25)) });
+  const warp = (cx, cy, rr, map) => { const b = bx(cx, cy, rr), t = [0, 0, 0], p = [0, 0]; for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { const a = wt(x - cx, y - cy, rr); if (!a) continue; map(x, y, p); smp(p[0], p[1], t); const j = (y * W + x) * 4; for (let c = 0; c < 3; c++) d[j + c] = D[j + c] * (1 - a) + t[c] * a; } };
+  const hsl = (R, G, B2) => { R /= 255; G /= 255; B2 /= 255; const mx = Math.max(R, G, B2), mn = Math.min(R, G, B2), l = (mx + mn) / 2; let hh = 0, s2 = 0; if (mx !== mn) { const dd = mx - mn; s2 = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn); hh = mx === R ? (G - B2) / dd + (G < B2 ? 6 : 0) : mx === G ? (B2 - R) / dd + 2 : (R - G) / dd + 4; hh /= 6; } return [hh, s2, l]; };
+  const rgb = (hh, s2, l) => { if (!s2) return [l * 255, l * 255, l * 255]; const h2 = (p, q2, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q2 - p) * 6 * t : t < .5 ? q2 : t < 2 / 3 ? p + (q2 - p) * (2 / 3 - t) * 6 : p; }; const q2 = l < .5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q2; return [h2(p, q2, hh + 1 / 3) * 255, h2(p, q2, hh) * 255, h2(p, q2, hh - 1 / 3) * 255]; };
+  const recolor = (cx, cy, rr) => { const seed = cIn(cx, cy, Math.max(2, rr * .18)), [, ss, sl] = hsl(...seed), hs = young || lv < 4 ? .28 + r() * .2 : lv < 12 ? .17 + r() * .14 : .11 + r() * .09, dl = young || lv < 4 ? .28 : lv < 12 ? .2 : .15, b = bx(cx, cy, rr); for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { const j = (y * W + x) * 4, px = [D[j], D[j + 1], D[j + 2]], a = wt(x - cx, y - cy, rr) * Math.max(0, Math.min(1, 1.6 - cd(px, seed) / 70)); if (a <= 0) continue; const [hh, s2, l] = hsl(...px), c = ss < .2 ? rgb(hh, s2, Math.max(.03, Math.min(.97, l + (sl > .5 ? -dl : dl)))) : rgb((hh + hs) % 1, s2, l); for (let k = 0; k < 3; k++) d[j + k] = px[k] * (1 - a) + c[k] * a; } };
+  const snap = b => { const out = []; for (let y = b.y0; y < b.y1; y++) out.push(d.slice((y * W + b.x0) * 4, (y * W + b.x1) * 4)); return out; };
+  const back = (b, sv) => sv.forEach((row, k) => d.set(row, ((b.y0 + k) * W + b.x0) * 4));
+  const seen = (b, cx, cy, rr) => { let n2 = 0; for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { const j = (y * W + x) * 4; if (Math.abs(d[j] - D[j]) + Math.abs(d[j + 1] - D[j + 1]) + Math.abs(d[j + 2] - D[j + 2]) > 55) n2++; } return n2 / (Math.PI * rr * rr); };
+  /* choisir les endroits */
+  const spots = [], far = (x, y, rr) => x > rr * 1.4 && y > rr * 1.4 && x < W - rr * 1.4 && y < H - rr * 1.4 && spots.every(p => Math.hypot(p.x - x, p.y - y) > (p.r + rr * 1.2) * 1.25);
+  const KINDS = young ? ['couleur', 'efface', 'grossit', 'couleur', 'ajout'] : lv < 4 ? ['couleur', 'efface', 'ajout', 'grossit', 'miroir'] : ['efface', 'couleur', 'ajout', 'miroir', 'tourne', 'grossit', 'efface', 'couleur'];
+  let order = sh(KINDS, r);
+  for (let tries = 0; spots.length < n && tries < 1200; tries++) {
+    if (tries === 800) order = ['couleur', 'grossit'];
+    const kind = order[(spots.length + Math.floor(tries / 70)) % order.length], rr = base * (.8 + r() * .45), x = rr * 1.4 + r() * (W - rr * 2.8), y = rr * 1.4 + r() * (H - rr * 2.8);
+    if (!far(x, y, rr)) continue; const gi = gIn(x, y, rr * .7), b = bx(x, y, rr); let ok = 0, sv = null;
+    if (kind === 'efface') {
+      if (gi < gm * 1.1) continue; const r1 = circ(x, y, rr * 1.25), r2 = circ(x, y, rr * 1.6); if (r1.dev > 38 || r2.dev > 45 || cd(r1.c, r2.c) > 40) continue;
+      for (let t = 0; t < 24 && !ok; t++) { const a = r() * 6.283, dd = rr * (2.3 + r() * 1.8), sx = x + Math.cos(a) * dd, sy = y + Math.sin(a) * dd; if (sx < rr * 1.3 || sy < rr * 1.3 || sx > W - rr * 1.3 || sy > H - rr * 1.3) continue; const ds = disk(sx, sy, rr * 1.25); if (ds.dev > 34 || cd(ds.c, r1.c) > 36) continue; sv = snap(b); warp(x, y, rr, (px, py, p) => { p[0] = px - x + sx; p[1] = py - y + sy; }); ok = 1; }
+    } else if (kind === 'ajout') {
+      const dk = disk(x, y, rr * 1.25); if (dk.dev > 30) continue;
+      for (let t = 0; t < 60 && !ok; t++) { const sx = rr * 1.4 + r() * (W - rr * 2.8), sy = rr * 1.4 + r() * (H - rr * 2.8); if (Math.hypot(sx - x, sy - y) < rr * 2.5 || gIn(sx, sy, rr * .6) < gm * 1.3) continue; const rs = circ(sx, sy, rr * 1.25); if (rs.dev > 38 || cd(rs.c, dk.c) > 45) continue; sv = snap(b); warp(x, y, rr, (px, py, p) => { p[0] = px - x + sx; p[1] = py - y + sy; }); ok = 1; }
+    } else if (kind === 'couleur') {
+      if (gi < gm * .5) continue; const seed = cIn(x, y, Math.max(2, rr * .18)), k = 36; let out = 0;
+      for (let i = 0; i < k; i++) { const px = x + Math.cos(i / k * 6.283) * rr * 1.2, py = y + Math.sin(i / k * 6.283) * rr * 1.2, j = ((py | 0) * W + (px | 0)) * 4; if (Math.abs(D[j] - seed[0]) + Math.abs(D[j + 1] - seed[1]) + Math.abs(D[j + 2] - seed[2]) > 70) out++; }
+      if (out < k * .8) continue; sv = snap(b); recolor(x, y, rr); ok = 1; }
+    else if (kind === 'miroir') { if (gi < gm * 1.2) continue; sv = snap(b); warp(x, y, rr, (px, py, p) => { p[0] = 2 * x - px; p[1] = py; }); ok = 1; }
+    else if (kind === 'tourne') { if (gi < gm * 1.2) continue; const an = (r() < .5 ? -1 : 1) * (.45 + r() * .4), co = Math.cos(an), si = Math.sin(an); sv = snap(b); warp(x, y, rr, (px, py, p) => { const dx = px - x, dy = py - y; p[0] = x + dx * co - dy * si; p[1] = y + dx * si + dy * co; }); ok = 1; }
+    else if (kind === 'grossit') { if (gi < gm * 1.1) continue; const z = young || lv < 6 ? 1.42 : lv < 14 ? 1.3 : 1.22; sv = snap(b); warp(x, y, rr, (px, py, p) => { p[0] = x + (px - x) / z; p[1] = y + (py - y) / z; }); ok = 1; }
+    if (!ok) continue;
+    if (seen(b, x, y, rr) < (young ? .22 : .14)) { back(b, sv); continue; }
+    spots.push({ x, y, r: rr * 1.12, kind });
+  }
+  gb.putImageData(M, 0, 0);
+  return { A, B, spots };
+}
+GM.differences = (() => {
+  let s, iv;
+  function start(lv) {
+    hud('<span>Préparation…</span>'); $('#gst').innerHTML = '<p class="small" style="opacity:.8">Je prépare les images…</p>';
+    diffLoad(imgs => {
+      const r = seeded('diff' + lv), young = me().lvl === 'GS' || me().lvl === 'CP', n = Math.min(young ? 5 : 7, (young ? 3 : 4) + Math.floor((lv - 1) / 4));
+      const go = src => {
+        let res = diffMake(src, n, lv, r, young), tries = 0; while (res.spots.length < Math.min(n, 3) && tries++ < 2) res = diffMake(src, n, lv, seeded('diff' + lv + ':' + tries), young);
+        const lim = Math.round(res.spots.length * (young ? 45 : Math.max(14, 30 - lv * .5)));
+        s = { lv, res, found: new Set(), miss: 0, hints: 2, t0: Date.now(), lim, pen: 0, done: 0, from: src.dataset ? src.dataset.from : '' }; draw();
+        clearInterval(iv); iv = setInterval(tick, 250); LVR = () => start(lv);
+      };
+      if (imgs.length) { const it = imgs[(lv - 1) % imgs.length], im = new Image(); im.onload = () => { im.dataset.from = it.from; go(im); }; im.onerror = () => go(diffScene(r)); im.src = it.src; }
+      else go(diffScene(r));
+    });
+  }
+  const left = () => s.lim - ((Date.now() - s.t0) / 1000 + s.pen);
+  function tick() { if (!s || s.done) return; const l = left(); hud(`<span>Niveau ${s.lv}</span><span>🔍 ${s.found.size} / ${s.res.spots.length}</span><span class="${l < 10 ? 'warn' : ''}">⏱ ${Math.max(0, Math.ceil(l))} s</span><button class="hbtn" data-a="dhint" aria-label="Indice">💡</button>`); if (l <= 0) { s.done = 1; clearInterval(iv); reveal(); setTimeout(() => lvEnd('differences', s.lv, 0, `Le temps est écoulé : ${s.found.size} différence${s.found.size > 1 ? 's' : ''} trouvée${s.found.size > 1 ? 's' : ''} sur ${s.res.spots.length}. Les cercles orange montrent les autres.`, 'dfgo'), 1600); } }
+  function draw() {
+    const { A, B } = s.res; $('#gst').innerHTML = `<div class="diffs"><div class="dimg" id="dA"></div><div class="dimg" id="dB"></div></div>${s.from ? `<p class="small dsrc">Illustration : ${esc(s.from)} (jw.org)</p>` : ''}`;
+    [['#dA', A], ['#dB', B]].forEach(([sel, cv]) => { const box = $(sel), c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); box.appendChild(c); box.addEventListener('pointerdown', e => tap(e, box)); });
+    fit(); marks(); tick();
+  }
+  function fit() { const st = $('#gst'), dv = $('.diffs'); if (!st || !dv || !s) return; const iw = s.res.A.width, ih = s.res.A.height, W2 = st.clientWidth - 24, H2 = st.clientHeight - (s.from ? 46 : 20); const side = Math.min((W2 - 12) / 2 / iw, H2 / ih), stack = Math.min(W2 / iw, (H2 - 10) / 2 / ih), sc = Math.max(side, stack); dv.classList.toggle('col', stack > side); $$('.dimg').forEach(b => b.style.width = Math.max(120, Math.floor(iw * sc)) + 'px'); }
+  function marks() { $$('.dimg').forEach(box => { box.querySelectorAll('.dmark').forEach(e => e.remove()); s.res.spots.forEach((p, i) => { if (!s.found.has(i) && !p.show) return; const e = document.createElement('i'); e.className = 'dmark' + (s.found.has(i) ? '' : ' miss'); const W = s.res.A.width, H = s.res.A.height; e.style.cssText = `left:${(p.x - p.r) / W * 100}%;top:${(p.y - p.r) / H * 100}%;width:${p.r * 2 / W * 100}%;height:${p.r * 2 / H * 100}%`; box.appendChild(e); }); }); }
+  function tap(e, box) {
+    if (!s || s.done) return; const b = box.getBoundingClientRect(), W = s.res.A.width, H = s.res.A.height, x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H, k = W / b.width;
+    const i = s.res.spots.findIndex((p, j) => !s.found.has(j) && Math.hypot(p.x - x, p.y - y) < p.r + 14 * k);
+    if (i >= 0) { s.found.add(i); beep(880 + s.found.size * 60, .1); marks(); if (s.found.size === s.res.spots.length) { s.done = 1; clearInterval(iv); const t = Math.round((Date.now() - s.t0) / 1000 + s.pen); gRecord('differences', s.lv); setTimeout(() => lvEnd('differences', s.lv, 1, `Toutes les différences en ${t} secondes${s.miss ? `, avec ${s.miss} clic${s.miss > 1 ? 's' : ''} raté${s.miss > 1 ? 's' : ''}` : ' sans aucune erreur'} ! Les vrais observateurs regardent une petite zone à la fois.`, 'dfgo'), 600); } return; }
+    s.miss++; s.pen += 4; beep(170, .12, 'square'); const xEl = document.createElement('i'); xEl.className = 'dx'; xEl.style.left = (x / W * 100) + '%'; xEl.style.top = (y / H * 100) + '%'; box.appendChild(xEl); setTimeout(() => xEl.remove(), 700);
+  }
+  function reveal() { s.res.spots.forEach(p => p.show = 1); marks(); }
+  A.dhint = () => { if (!s || s.done || !s.hints) return toast('Plus d’indice pour ce niveau.'); const i = s.res.spots.findIndex((p, j) => !s.found.has(j)); if (i < 0) return; s.hints--; s.pen += 8; const p = s.res.spots[i]; p.show = 1; marks(); toast(`💡 Regarde par ici ! (−8 s, encore ${s.hints} indice${s.hints > 1 ? 's' : ''})`); setTimeout(() => { p.show = 0; marks(); }, 1300); };
+  A.dreveal = () => s && reveal();
+  A.dfgo = d => { gOvOff(); start(+d.l || glv('differences')); };
+  const onR = () => fit();
+  return { mount() { addEventListener('resize', onR); lvStart('differences', '🔍', 'Les différences', 'Touche les différences sur l’une ou l’autre image. Chaque clic raté coûte 4 secondes. Deux indices 💡 par niveau.', 'dfgo'); }, stop() { clearInterval(iv); removeEventListener('resize', onR); } };
 })();
 
 /* =========================================================
@@ -3830,8 +4317,12 @@ function adMissions(id) {
   <div class="card" style="margin-top:14px"><b>Toutes les autres</b><p class="muted small">Vous pouvez valider directement une mission que vous avez vue réussie.</p><div class="list" style="margin-top:10px">${rest.map(m => row(m, 0)).join('')}</div></div>`;
 }
 function adDiscuter() {
-  const asks = sample(DECKS.heros.cards.map(c => c.split('|')), 4);
-  return `<div class="card"><b>Quatre questions pour lancer une discussion</b><p class="muted small">Tirées des cartes « Imitez leur foi ». Elles changent à chaque visite.</p><div class="list" style="margin-top:10px">${asks.map(c => `<div class="small"><b>${c[1]} ${c[2]}</b><br>${c[4]}</div>`).join('')}</div></div>
+  const asks = sample(DECKS.heros.cards.map(c => c.split('|')), 4), ids = Object.keys(KIDS);
+  const tonight = ids.map(k => { const g = ageG(S.p[k].lvl), t = S.p[k].talks || {}, L = DISC.filter(d => d[g]), pool = L.filter(d => !t[d.id]).length ? L.filter(d => !t[d.id]) : L, d = pool[Math.floor(seeded(dstr() + k)() * pool.length)]; return `<div class="dkid"><b>${KIDS[k].name}</b> <span class="muted small">(${LVN[S.p[k].lvl] || S.p[k].lvl})</span><div class="small" style="margin-top:4px"><b>${d.e} ${d.t}</b> <span class="muted">· ${d.b[0]}</span></div><ol class="dq small">${d[g].map(q => `<li>${q}</li>`).join('')}</ol><div class="small muted">À faire : ${d.act}</div></div>`; }).join('');
+  const byTh = Object.entries(DTH).map(([th, [e, n]]) => `<h3 class="dh">${e} ${n}</h3>${DISC.filter(d => d.th === th).map(d => { const who = ids.filter(k => d[ageG(S.p[k].lvl)]); return `<details class="ddet"><summary><span>${d.e} ${d.t}</span><span class="dwho">${who.map(k => { const t = (S.p[k].talks || {})[d.id]; return `<i class="${t ? 'on' : ''}" title="${t ? 'Discuté le ' + t : 'Pas encore discuté'}">${KIDS[k].name.slice(0, 2)}${t ? '✔' : ''}</i>`; }).join('')}</span></summary><p class="small">${d.k}</p><p class="small"><b>📖 ${d.b[0]}</b> : ${d.b[1]}</p>${who.map(k => `<p class="small" style="margin-top:6px"><b>Pour ${KIDS[k].name}</b></p><ol class="dq small">${d[ageG(S.p[k].lvl)].map(q => `<li>${q}</li>`).join('')}</ol>`).join('')}<p class="small"><b>À faire ensemble :</b> ${d.act}</p></details>`; }).join('')}`).join('');
+  return `<div class="card"><b>Ce soir, un sujet pour chacun</b><p class="muted small">Choisi parmi les sujets pas encore abordés, avec des questions adaptées à l’âge. Il change chaque jour. Les enfants retrouvent les mêmes sujets dans « On en parle ? » et peuvent noter qu’ils en ont parlé.</p><div class="dkids">${tonight}</div></div>
+  <div class="card" style="margin-top:14px"><b>Tous les sujets à discuter</b><p class="muted small">D’après Réveillez-vous !, « Apprenons en famille », les fiches pour les jeunes et les cours de l’Académie. Les initiales cochées indiquent qui en a déjà parlé.</p>${byTh}</div>
+  <div class="card" style="margin-top:14px"><b>Quatre questions pour lancer une discussion</b><p class="muted small">Tirées des cartes « Imitez leur foi ». Elles changent à chaque visite.</p><div class="list" style="margin-top:10px">${asks.map(c => `<div class="small"><b>${c[1]} ${c[2]}</b><br>${c[4]}</div>`).join('')}</div></div>
   <div class="card" style="margin-top:14px"><b>Thèmes à aborder ensemble</b><p class="muted small">Les chapitres renvoient aux livres « Les jeunes s’interrogent : réponses pratiques », volumes 1 et 2. Les fiches correspondantes, version enfant, sont dans « Cœur et tête ».</p><div class="list" style="margin-top:10px">${THEMES.map(t => { const [n, v, c] = t.split('|'); return `<div class="small">${n} <span class="muted">(volume ${v}, chapitre ${c})</span></div>`; }).join('')}</div></div>
   <div class="card" style="margin-top:14px"><b>Pour plus tard</b><p class="small" style="margin-top:6px">Les fiches pour adolescents sur la puberté, les fréquentations, l’alcool ou les tatouages ne sont pas proposées aux enfants dans l’Académie. Elles sont ici : ${ext(JWF, 'toutes les fiches de réflexion sur jw.org')}.</p></div>`;
 }
