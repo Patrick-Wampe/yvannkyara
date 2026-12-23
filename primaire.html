@@ -937,6 +937,10 @@ sup{font-size:.55em;vertical-align:super;line-height:0}
 .memo.n10{grid-template-columns:repeat(5,1fr)}
 .mmx{font-size:.95rem;line-height:1.15;letter-spacing:-.05em;word-break:break-all}
 @media (max-width:520px){.memo.n10{grid-template-columns:repeat(4,1fr)}}
+/* Syn s'envole : terrain adapté à l'écran */
+.g-wrap.fly{width:auto;max-width:none;flex:none}
+.g-wrap.fly .g-cv{width:auto}
+@media(max-height:520px){.pad.fly-pad{display:none}}
 
 </style>
 </head>
@@ -4945,7 +4949,7 @@ const gameCard = g => `<button class="game-c" data-a="gameopen" data-id="${g.id}
 const GCATS = [['action', 'Action'], ['puzzle', 'Réflexion'], ['duel', 'Contre l’ordinateur'], ['focus', 'Concentration']];
 view('jeux', () => `${topbar('')}<main class="wrap"><div class="c-cover">${cover(CMAP.jeux, 150)}<div class="cc-t"><h1>Jeux</h1><p>${GAMES.length} jeux et des centaines de niveaux. Les vies, le carburant et les bonus se gagnent en répondant juste, à ton niveau.</p></div></div>
   ${GCATS.map(([c, n]) => { const l = GAMES.filter(g => g.cat === c); return l.length ? `<div class="unit"><h3>${n}</h3><div class="games">${l.map(gameCard).join('')}</div></div>` : ''; }).join('')}</main>`);
-A.gameopen = d => { const g = GMAP[d.id]; const rec = S.cur && (me().trophies || {})['g-' + g.id]; modal(`<div style="font-size:3rem;line-height:1">${g.e}</div><h3 style="margin-top:6px">${g.t}</h3><p>${g.d}</p>${S.cur && ((g.min && LV.indexOf(me().lvl) < LV.indexOf(g.min)) || (g.max && LV.indexOf(me().lvl) > LV.indexOf(g.max))) ? `<div class="note">Ce jeu est surtout pensé pour ${g.min ? 'les plus grands (dès le ' + g.min + ')' : 'les plus petits (jusqu’au ' + g.max + ')'}, mais tu peux essayer.</div>` : ''}${rec ? `<div class="kv"><span>Ton record : ${rec}</span></div>` : ''}<p class="who-q">Qui joue ?</p>${whoRow(S.cur)}<div class="acts"><button class="btn" data-a="gamego" data-id="${g.id}">Jouer</button></div>`); };
+A.gameopen = d => { const g = GMAP[d.id]; const rec = S.cur && (me().trophies || {})['g-' + (g.rec || g.id)]; modal(`<div style="font-size:3rem;line-height:1">${g.e}</div><h3 style="margin-top:6px">${g.t}</h3><p>${g.d}</p>${S.cur && ((g.min && LV.indexOf(me().lvl) < LV.indexOf(g.min)) || (g.max && LV.indexOf(me().lvl) > LV.indexOf(g.max))) ? `<div class="note">Ce jeu est surtout pensé pour ${g.min ? 'les plus grands (dès le ' + g.min + ')' : 'les plus petits (jusqu’au ' + g.max + ')'}, mais tu peux essayer.</div>` : ''}${rec ? `<div class="kv"><span>Ton record : ${g.unit ? plur(rec, g.unit) : rec}</span></div>` : ''}<p class="who-q">Qui joue ?</p>${whoRow(S.cur)}<div class="acts"><button class="btn" data-a="gamego" data-id="${g.id}">Jouer</button></div>`); };
 A.gamego = d => { if (!S.cur) return askWho(() => go('jeu/' + d.id)); closeModal(); go('jeu/' + d.id); };
 
 /* ---------- questions pour les jeux, au niveau de l'enfant ---------- */
@@ -4991,11 +4995,11 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math
 const WAITMIN = 3;
 const RUN = { timer: null, w: {} };
 const RUNS = {};
-function livesGate(R, onRefill, gid) {
+function livesGate(R, onRefill, gid, wmsg) {
   clearInterval(RUN.timer); const key = (gid || '') + ':' + S.cur;
   const done = () => { clearInterval(RUN.timer); R.waitUntil = 0; delete RUN.w[key]; R.lives = 3; R.pause = 0; gOvOff(); beep(1046, .2); toast('❤️❤️❤️ Tes 3 cœurs sont revenus !'); onRefill(); };
   const wait = () => {
-    gOv(`<div style="font-size:2.6rem">⏳</div><h3>Patiente encore <span id="wtime">${mmss(R.waitUntil - Date.now())}</span></h3><p>Ce n’était pas la bonne réponse. Dans 3 minutes, tes 3 cœurs reviennent tout seuls et tu reprends là où tu en es.</p><p class="small muted">En attendant, va réviser une leçon : ta partie reste ici, tant que tu ne fermes pas le site.</p><div class="acts"><button class="btn" data-a="gback">Aller réviser en attendant</button></div>`);
+    gOv(`<div style="font-size:2.6rem">⏳</div><h3>Patiente encore <span id="wtime">${mmss(R.waitUntil - Date.now())}</span></h3><p>${wmsg || 'Ce n’était pas la bonne réponse. Dans 3 minutes, tes 3 cœurs reviennent tout seuls et tu reprends là où tu en es.'}</p><p class="small muted">${wmsg ? 'En attendant, va réviser une leçon.' : 'En attendant, va réviser une leçon : ta partie reste ici, tant que tu ne fermes pas le site.'}</p><div class="acts"><button class="btn" data-a="gback">Aller réviser en attendant</button></div>`);
     RUN.timer = setInterval(() => { const l = R.waitUntil - Date.now(); if (l <= 0) return done(); const e = $('#wtime'); if (e) e.textContent = mmss(l); }, 500);
   };
   if (!R.waitUntil && RUN.w[key]) R.waitUntil = RUN.w[key];
@@ -5439,7 +5443,7 @@ GAMES.push(
   { id: 'p4', t: '4 en ligne', e: '🔴', c: '#E5484D', c2: '#0B1E5C', d: 'Aligne 4 jetons avant l’ordinateur. Il devient plus malin à chaque niveau.', cat: 'duel' },
   { id: 'morpion', t: 'Morpion', e: '❌', c: '#3D4EEB', c2: '#141A4D', d: 'Aligne tes symboles avant l’ordinateur. Puis passe au grand morpion, où il faut en aligner 4.', cat: 'duel' },
   { id: 'navale', t: 'Bataille navale', e: '🚢', c: '#0B8FB0', c2: '#06233A', d: 'Coule les bateaux de l’ordinateur avant qu’il coule les tiens. Une bonne réponse donne un tir bonus.', cat: 'duel' },
-  { id: 'envol', t: 'Syn s’envole', e: '🪐', c: '#6A4DF4', c2: '#120B33', d: 'Touche l’écran pour faire voler Syn entre les colonnes d’astéroïdes. Les cœurs perdus se regagnent en répondant juste.', cat: 'action' },
+  { id: 'envol', t: 'Syn s’envole', e: '🪐', c: '#6A4DF4', c2: '#120B33', d: 'Fais voler Syn le plus loin possible entre les astéroïdes. Tous les 10 passages, une nouvelle zone plus rapide et plus rusée. Bats ton record !', cat: 'action', rec: 'envolr', unit: 'passage' },
   { id: 'tour', t: 'La tour', e: '🏗️', c: '#F06CB0', c2: '#3A1240', d: 'Touche au bon moment pour poser chaque bloc pile sur le précédent. Ce qui dépasse tombe !', cat: 'action' },
 );
 for (const g of GAMES) GMAP[g.id] = g;
@@ -5640,33 +5644,167 @@ GM.navale = (() => {
   return { mount() { lvStart('navale', '🚢', 'Bataille navale', GMAP.navale.d + ' Touche une case de la grille du haut pour tirer. Si tu touches un bateau, tu rejoues.', 'nvgo'); } };
 })();
 
-/* ---------- 13. Syn s'envole ---------- */
+/* ---------- 13. Syn s'envole : une seule grande partie, un record à battre ---------- */
 const R3 = { lives: 3, pause: 1, waitUntil: 0 };
+/* tous les 10 passages, une nouvelle zone : plus rapide, avec un nouveau piège */
+const ENZ = [
+  { n: 'Le décollage', c: ['#120B33', '#3A2C8F', '#5A4A8A', '#3E3270'] },
+  { n: 'Les zigzags', c: ['#071430', '#1D4C9C', '#4673BC', '#2B528F'] },
+  { n: 'Les astéroïdes bougent', c: ['#051D25', '#0F6E72', '#2F938C', '#1C6662'] },
+  { n: 'Les tunnels', c: ['#21072C', '#7E2A74', '#A4549A', '#76346A'] },
+  { n: 'La ceinture d’astéroïdes', c: ['#241304', '#8A4E16', '#B37D40', '#82552A'] },
+  { n: 'L’espace profond', c: ['#03040C', '#251B52', '#6E5EAD', '#463A7A'] }];
+const enRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 GM.envol = (() => {
-  const W = 400, H = 600; let cv, g, raf, last, s;
-  function start(lv) { const e = gEase(); s = { lv, goal: Math.min(40, 5 + lv * 2), y: H / 2, vy: 0, cols: [], passed: 0, t: 0, inv: 0, next: 1.2, sp: Math.min(240, (115 + lv * 5) * (.6 + e * .4)), gap: Math.max(165, 255 - lv * 5) + (1 - e) * 80, gr: 760 - (1 - e) * 300 }; R3.pause = 0; }
-  const flap = () => { if (!s || R3.pause) return; s.vy = -300 + (1 - gEase()) * 60; beep(700, .03); };
-  const gate = () => livesGate(R3, () => { hudE(); if (s) { s.cols = []; s.y = H / 2; s.vy = 0; s.inv = 1.5; } }, 'envol');
-  function step(dt) {
-    if (!s || R3.pause) return; s.t += dt; s.vy += s.gr * dt; s.y += s.vy * dt; s.inv -= dt;
-    if (s.t > s.next) { s.cols.push({ x: W + 40, gy: 90 + Math.random() * (H - 180 - s.gap), done: 0 }); s.next = s.t + Math.max(1.4, 2.1 - s.lv * .025); }
-    for (const c of s.cols) { c.x -= s.sp * dt; if (!c.done && c.x < 100 - 30) { c.done = 1; s.passed++; beep(1000, .04); if (s.passed >= s.goal) { R3.pause = 1; gRecord('envol', s.lv); return lvEnd('envol', s.lv, 1, `Syn a traversé ${s.goal} colonnes d’astéroïdes !`, 'engo'); } } }
-    s.cols = s.cols.filter(c => c.x > -80);
-    const hitCol = s.cols.some(c => Math.abs(c.x - 100) < 44 && (s.y - 22 < c.gy || s.y + 22 > c.gy + s.gap));
-    if ((hitCol || s.y > H - 20 || s.y < 10) && s.inv <= 0) { R3.lives--; s.inv = 1.6; s.vy = -200; s.y = Math.min(Math.max(s.y, 80), H - 80); beep(150, .25, 'square'); hudE(); if (R3.lives <= 0) gate(); }
+  const H = 600, CW = 30, SR = 22; let W = 600, SX = 110, cv, g, raf, last, s, k = 1, ro, idle = 0, CB = ENZ[0].c.map(enRGB);
+  const key = () => 'envol:' + S.cur;
+  const best = () => me().trophies['g-envolr'] || 0;
+  const zone = () => s ? Math.min(ENZ.length - 1, Math.floor(s.n / 10)) : 0;
+  /* la difficulté monte avec les passages : vitesse, taille des trous, écart entre colonnes, hauteur des sauts */
+  const D = () => { const n = s.n, e = s.e; return { sp: (150 + Math.min(120, n * 2.2)) * (.62 + .38 * e), gap: Math.max(150, 235 - n * 1.5) + (1 - e) * 85, space: Math.max(240, 340 - n * 1.8) + (1 - e) * 60, dy: Math.min(320, 110 + n * 5) * (.7 + .3 * e) }; };
+  /* place minimale pour qu'un passage reste faisable : monter prend plus de temps que tomber */
+  const need = (from, to, sp) => { const d = to - from, t = d < 0 ? -d / 175 + .3 : Math.sqrt(2 * d / s.gr) + .25; return sp * t + CW * 2 + 10; };
+  function start() {
+    const e = gEase(); R3.lives = 3; R3.waitUntil = 0;
+    s = { e, n: 0, best: best(), y: H / 2, vy: 0, obs: [], t: 0, inv: 0, edge: SX + 140, made: 0, cy: H / 2, cont: 0, dead: 0, fin: 0, wide: 0, banner: { txt: 'Zone 1 : ' + ENZ[0].n, t: 2.4 }, fx: [], heartAt: 0, gr: 760 - (1 - e) * 300, fl: -300 + (1 - e) * 60, dist: 0 };
+    hudE(); gOvOff(); R3.pause = 0;
+    if (S.cur && kid().voice) say(s.best ? `Ton record : ${s.best} passages. À toi de le battre !` : 'Touche l’écran pour faire voler Syn.');
   }
-  function draw() {
-    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#120B33'); gr.addColorStop(1, '#3A2C8F'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const r = seeded('st'); g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { const x = ((r() * W - (s ? s.t * 20 : 0)) % W + W) % W; g.globalAlpha = .3 + r() * .6; g.fillRect(x, r() * H, 2, 2); } g.globalAlpha = 1;
+  function push(o) { o.idx = ++s.made; if (s.best && o.idx === s.best + 1) o.rec = 1; s.obs.push(o); s.edge = o.x; }
+  /* un nouveau centre de trou, tiré au hasard sans s'entasser contre les bords */
+  const near = (gap, dy) => { const lo = Math.max(60 + gap / 2, s.cy - dy), hi = Math.min(H - 60 - gap / 2, s.cy + dy); return hi > lo ? lo + Math.random() * (hi - lo) : (lo + hi) / 2; };
+  function col(d, gap, cy, extra = 0, o = {}) {
+    const c = Math.max(60 + gap / 2, Math.min(H - 60 - gap / 2, cy)), x = s.edge + Math.max(d.space + extra + (s.wide ? 130 : 0), need(s.cy, c, d.sp));
+    const ob = Object.assign({ k: 'col', x, gy: c - gap / 2, gy0: c - gap / 2, gap }, o);
+    if (R3.lives < 3 && !o.amp && s.made - s.heartAt >= 10 && Math.random() < .35) { ob.heart = 1; s.heartAt = s.made; }
+    push(ob); s.cy = c; s.wide = 0;
+  }
+  function spawn() {
+    const d = D(), z = zone(), w = [[1], [.6, .4], [.4, .25, .35], [.25, .2, .25, .3], [.15, .2, .25, .2, .2], [.12, .22, .26, .2, .2]][z];
+    let p = 0, acc = w[0]; const r = Math.random(); while (r > acc && p < w.length - 1) acc += w[++p];
+    if (p === 0) col(d, d.gap, near(d.gap, d.dy));
+    else if (p === 1) { /* zigzag : tout en haut puis tout en bas (ou l'inverse) */
+      const up = s.cy > H / 2, a = up ? 75 + d.gap / 2 + Math.random() * 40 : H - 75 - d.gap / 2 - Math.random() * 40, j = Math.min(300, d.dy + 80);
+      col(d, d.gap, a); col(d, d.gap, up ? a + j : a - j, -d.space * .2);
+    } else if (p === 2) col(d, d.gap + 10, near(d.gap + 10, d.dy * .6), 0, { amp: Math.min(75, 35 + Math.max(0, s.n - 18) * 1.5), w: 1.2 + Math.random() * .9, ph: Math.random() * 6.3 });
+    else if (p === 3) { /* tunnel : des colonnes serrées qui serpentent */
+      const g2 = d.gap + 36, m = 3 + (Math.random() < .5 ? 1 : 0); let c = s.cy;
+      for (let i = 0; i < m; i++) {
+        c = Math.max(70 + g2 / 2, Math.min(H - 70 - g2 / 2, c + (Math.random() * 2 - 1) * 32));
+        if (!i) col(d, g2, c, 0, { tun: 1 }); else { push({ k: 'col', x: s.edge + CW * 2 + 38, gy: c - g2 / 2, gy0: c - g2 / 2, gap: g2, tun: 1 }); s.cy = c; }
+      }
+    } else { /* un gros astéroïde qui flotte : passe dessus ou dessous */
+      const rr = 46 + Math.random() * 16, cy = 160 + Math.random() * (H - 320);
+      push({ k: 'rock', x: s.edge + Math.max(d.space, rr * 2 + 60) + (s.wide ? 130 : 0), y0: cy, y: cy, r: rr, w: .8 + Math.random() * .8, ph: Math.random() * 6.3 }); s.cy = H / 2; s.wide = 1;
+    }
+  }
+  function passed() {
+    beep(1000, .04);
+    if (s.n % 10 === 0 && s.n / 10 < ENZ.length) { const z = s.n / 10; s.banner = { txt: `Zone ${z + 1} : ${ENZ[z].n}`, t: 2.6 }; beep(660, .12); setTimeout(() => beep(990, .15), 120); }
+    if (s.best && s.n === s.best + 1) { s.banner = { txt: '🏆 Nouveau record !', t: 2.8, gold: 1 }; beep(1046, .25); setTimeout(() => beep(1318, .3), 160); }
+  }
+  const flap = () => { if (!s || R3.pause || s.dead) return; s.vy = s.fl; beep(700, .03); for (let i = 0; i < 4; i++) s.fx.push({ x: SX - 14, y: s.y + 8, vx: -70 - Math.random() * 90, vy: Math.random() * 90 - 20, t: .45 }); };
+  function step(dt) {
+    if (!s || R3.pause || s.dead) return;
+    const d = D(); s.t += dt; s.dist += d.sp * dt; s.vy = Math.min(560, s.vy + s.gr * dt); s.y += s.vy * dt; s.inv -= dt; s.banner.t -= dt;
+    if (s.y < SR + 4) { s.y = SR + 4; s.vy = Math.max(0, s.vy); }
+    s.edge -= d.sp * dt; while (s.edge < W + 90) spawn();
+    for (const o of s.obs) {
+      o.x -= d.sp * dt;
+      if (o.amp) o.gy = Math.max(30, Math.min(H - 30 - o.gap, o.gy0 + o.amp * Math.sin(s.t * o.w + o.ph)));
+      if (o.k === 'rock') o.y = o.y0 + 26 * Math.sin(s.t * o.w + o.ph);
+      if (!o.done && (o.k === 'rock' ? o.x + o.r : o.x + CW) < SX - SR) { o.done = 1; s.n++; passed(); }
+      if (o.heart && Math.abs(o.x - SX) < 30 && Math.abs(s.y - (o.gy + o.gap / 2)) < 40) { o.heart = 0; R3.lives = Math.min(3, R3.lives + 1); hudE(); beep(1320, .15); s.fx.push({ x: SX, y: s.y - 34, t: 1.1, txt: '+1 ❤️' }); }
+    }
+    s.obs = s.obs.filter(o => o.x > -140);
+    for (const f of s.fx) { f.t -= dt; if (f.txt) f.y -= 30 * dt; else { f.x += f.vx * dt; f.y += f.vy * dt; } }
+    s.fx = s.fx.filter(f => f.t > 0);
+    if (s.inv > 0) return;
+    let hit = s.y > H - SR + 2;
+    for (const o of s.obs) if (o.k === 'rock' ? Math.hypot(o.x - SX, o.y - s.y) < o.r + SR - 6 : Math.abs(o.x - SX) < CW + SR - 8 && (s.y - SR + 5 < o.gy || s.y + SR - 5 > o.gy + o.gap)) hit = true;
+    if (!hit) return;
+    R3.lives--; s.inv = 1.6; s.vy = -230; s.y = Math.min(Math.max(s.y, 80), H - 80); beep(150, .25, 'square'); hudE();
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e) { }
+    if (R3.lives <= 0) over();
+  }
+  function over() {
+    s.dead = 1; R3.pause = 1;
+    if (s.n > s.best) gRecord('envolr', s.n);
+    if (!s.cont && s.n >= 5) gOv(`<div style="font-size:2.6rem">💔</div><h3>${plur(s.n, 'passage')} !</h3><p>Plus de cœur. Réponds juste à <b>une question</b> pour repartir d’ici avec 3 cœurs. C’est possible une fois par partie.</p><p class="small muted">Si tu te trompes, la partie s’arrête et la suivante commence dans 3 minutes.</p><div class="acts"><button class="btn" data-a="enq">Je réponds</button><button class="btn ghost" data-a="enfin">Arrêter là</button></div>`);
+    else fin();
+  }
+  function fin(wait) {
+    if (!s || s.fin) return; s.fin = s.dead = 1; R3.pause = 1;
+    const rec = s.n > s.best, z = zone(), b = Math.max(best(), s.n); if (rec) gRecord('envolr', s.n);
+    if (s.n >= 3) reward(Math.min(30, 2 + Math.floor(s.n / 2)), null);
+    const msg = rec ? (s.best ? `Syn a franchi ${plur(s.n, 'passage')} : ${s.n - s.best} de plus que ton ancien record.` : `Syn a franchi ${plur(s.n, 'passage')}. C’est ton premier record : à toi de le battre !`) : `Ton record : ${plur(b, 'passage')}.${b - s.n <= 5 ? ' Tu y étais presque !' : ' ' + pick(['Regarde loin devant : les colonnes arrivent de la droite.', 'Petites tapes régulières : Syn reste plus stable qu’avec de grands bonds.', 'Quand le prochain trou est en haut, commence à monter avant d’y arriver.', 'Les cœurs ❤️ dans les trous rendent une vie : va les chercher !'])}`;
+    gOv(`<div style="font-size:2.6rem">${rec ? '🏆' : '🪐'}</div><h3>${rec ? 'Nouveau record !' : plur(s.n, 'passage')}</h3><p>${msg}</p><p class="small">Zone atteinte : ${z + 1}, ${ENZ[z].n.charAt(0).toLowerCase() + ENZ[z].n.slice(1)}.</p>${wait ? '<p class="small muted">Mauvaise réponse : la prochaine partie commence dans 3 minutes.</p>' : ''}<div class="acts"><button class="btn" data-a="engo">Rejouer</button></div>`);
+    if (S.cur && kid().voice) say(rec ? `Nouveau record, ${kid().name} ! ${s.n} passages.` : `${s.n} passages.`);
+  }
+  A.enq = () => gAsk(1, 'Une question pour 3 cœurs', good => {
+    if (good) { s.cont = 1; s.dead = 0; R3.lives = 3; s.inv = 2.2; s.y = H / 2; s.vy = -120; s.obs = s.obs.filter(o => o.done || o.x > SX + 260); hudE(); gOvOff(); toast('❤️❤️❤️ C’est reparti !'); R3.pause = 0; }
+    else { R3.waitUntil = Date.now() + WAITMIN * 60000; RUN.w[key()] = R3.waitUntil; fin(1); }
+  });
+  A.enfin = () => { gOvOff(); fin(); };
+  const WMSG = 'Mauvaise réponse : la prochaine partie de Syn s’envole commence dans 3 minutes.';
+  A.engo = () => { gOvOff(); if (RUN.w[key()] > Date.now()) { R3.waitUntil = RUN.w[key()]; return livesGate(R3, start, 'envol', WMSG); } delete RUN.w[key()]; start(); };
+  function intro() { const b = best(); gOv(`<div style="font-size:2.6rem">🪐</div><h3>Syn s’envole</h3><p>Touche l’écran (ou la barre d’espace) pour faire voler Syn le plus loin possible. Tous les 10 passages, une nouvelle zone : ça va plus vite et les pièges changent.</p>${b ? `<div class="kv"><span>Ton record : ${plur(b, 'passage')}</span></div>` : ''}<div class="acts"><button class="btn" data-a="engo">${b ? 'Battre mon record' : 'C’est parti'}</button></div>`); if (S.cur && kid().voice) say('Touche l’écran pour faire voler Syn le plus loin possible.'); }
+  /* le terrain s'adapte à l'écran : on voit plus loin devant sur un grand écran, sans rien déformer */
+  function fit() {
+    const st = $('#gst'); if (!st || !cv) return; const cs = getComputedStyle(st), pad = st.querySelector('.pad');
+    const aw = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (pad && pad.offsetHeight ? pad.offsetHeight + 12 : 0);
+    let dh = Math.max(200, ah), dw = Math.min(aw, dh * 1.75); if (dw / dh < .9) dh = dw / .9;
+    W = Math.round(H * dw / dh); SX = W < 720 ? 95 : 140;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(dw * dpr), ph = Math.round(dh * dpr);
+    cv.style.width = Math.floor(dw) + 'px'; cv.style.height = Math.floor(dh) + 'px'; if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; } k = pw / W;
+  }
+  function draw(dt) {
+    g.setTransform(k, 0, 0, k, 0, 0);
+    const T = ENZ[zone()].c.map(enRGB), f = Math.min(1, dt * 1.5); CB = CB.map((c, i) => c.map((v, j) => v + (T[i][j] - v) * f));
+    const rgb = c => `rgb(${c.map(Math.round).join(',')})`, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, rgb(CB[0])); gr.addColorStop(1, rgb(CB[1])); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const off = s ? s.dist : idle * 40;
+    /* une planète lointaine et deux couches d'étoiles (effet de profondeur) */
+    const px = ((1500 - off * .05) % 2000 + 2000) % 2000 - 200; g.globalAlpha = .28; g.fillStyle = rgb(CB[2]); g.beginPath(); g.arc(px, 150, 64, 0, 7); g.fill(); g.strokeStyle = rgb(CB[2]); g.lineWidth = 5; g.beginPath(); g.ellipse(px, 150, 110, 22, -.3, 0, 7); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = '#fff';
+    for (const [n, sp, sz, sd] of [[55, .08, 1.6, 'st1'], [32, .3, 2.6, 'st2']]) { const r = seeded(sd); for (let i = 0; i < n; i++) { const x0 = r() * 1600, y = r() * H, al = .25 + r() * .6, x = ((x0 - off * sp) % 1600 + 1600) % 1600; if (x > W) continue; g.globalAlpha = al; g.fillRect(x, y, sz, sz); } }
+    g.globalAlpha = 1;
+    if (s) for (const o of s.obs) {
+      if (o.k === 'rock') { g.fillStyle = rgb(CB[2]); g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fill(); g.fillStyle = rgb(CB[3]); for (const [dx, dy, rr] of [[-.35, -.2, .22], [.3, .25, .18], [.05, .45, .12], [.35, -.4, .1]]) { g.beginPath(); g.arc(o.x + dx * o.r, o.y + dy * o.r, rr * o.r, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(o.x - o.r * .3, o.y - o.r * .35, o.r * .45, 0, 7); g.fill(); }
+      else for (const [y0, y1] of [[-40, o.gy], [o.gy + o.gap, H + 40]]) {
+        g.fillStyle = rgb(CB[2]); g.beginPath(); g.roundRect(o.x - CW, y0, CW * 2, y1 - y0, 22); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.09)'; g.fillRect(o.x - CW + 7, Math.max(0, y0 + 12), 7, Math.max(0, Math.min(H, y1 - 12) - Math.max(0, y0 + 12)));
+        g.fillStyle = rgb(CB[3]); const top = y0 < 0; for (let i = 0, yy = top ? y1 - 26 : y0 + 26; top ? yy > 4 : yy < H - 4; i++, yy += top ? -34 : 34) { g.beginPath(); g.arc(o.x - 6 + (i % 3) * 6, yy, 6, 0, 7); g.fill(); }
+        if (o.amp) { g.fillStyle = '#7CF3FF'; g.fillRect(o.x - CW + 8, top ? y1 - 4 : y0, CW * 2 - 16, 4); }
+      }
+      if (o.heart) { g.font = '30px sans-serif'; g.textAlign = 'center'; g.fillText('❤️', o.x, o.gy + o.gap / 2 + 10); }
+      if (o.rec) { const lx = o.x + (o.k === 'rock' ? o.r : CW) + 22; g.strokeStyle = '#FFD36B'; g.lineWidth = 3; g.setLineDash([10, 9]); g.beginPath(); g.moveTo(lx, 34); g.lineTo(lx, H); g.stroke(); g.setLineDash([]); g.fillStyle = '#FFD36B'; g.font = '700 17px Lexend, sans-serif'; g.textAlign = 'center'; g.fillText('🏆 Record', lx, 26); }
+    }
+    if (s) for (const p of s.fx) { g.globalAlpha = Math.min(1, p.t * 2.2); if (p.txt) { g.fillStyle = '#fff'; g.font = '700 20px Lexend, sans-serif'; g.textAlign = 'center'; g.fillText(p.txt, p.x, p.y); } else { g.fillStyle = p.t > .25 ? '#FFB3E6' : '#9CC8FF'; g.beginPath(); g.arc(p.x, p.y, 3.5, 0, 7); g.fill(); } }
+    g.globalAlpha = 1;
+    const y = s ? s.y : H / 2 + Math.sin(idle * 2) * 14, vy = s ? s.vy : 0;
+    if (!(s && s.inv > 0 && !s.dead && Math.floor(s.t * 10) % 2)) { const x = SX, rr = SR; g.save(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, rr * 2, rr * .7, vy / 900, 0, 7); g.stroke(); const hg = g.createRadialGradient(x, y, rr, x, y, rr * 2.2); hg.addColorStop(0, 'rgba(255,150,220,.45)'); hg.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = hg; g.beginPath(); g.arc(x, y, rr * 2.2, 0, 7); g.fill(); g.fillStyle = '#271D4C'; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - 8, y - 10, 6, 3.5, -.5, 0, 7); g.fill(); g.fillStyle = '#FFF3D6'; g.fillRect(x - 7, y - 6, 4, 10); g.fillRect(x + 3, y - 6, 4, 10); g.restore(); }
     if (!s) return;
-    for (const c of s.cols) { for (const [y0, y1] of [[0, c.gy], [c.gy + s.gap, H]]) { g.fillStyle = '#5A4A8A'; g.beginPath(); g.roundRect(c.x - 30, y0 - 10, 60, y1 - y0 + 20, 22); g.fill(); g.fillStyle = '#3E3270'; for (let yy = y0 + 18; yy < y1 - 10; yy += 34) { g.beginPath(); g.arc(c.x - 8 + (yy % 3) * 6, yy, 6, 0, 7); g.fill(); } } }
-    if (!(s.inv > 0 && Math.floor(s.t * 10) % 2)) { const x = 100, y = s.y, rr = 22; g.save(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, rr * 2, rr * .7, s.vy / 900, 0, 7); g.stroke(); const hg = g.createRadialGradient(x, y, rr, x, y, rr * 2.2); hg.addColorStop(0, 'rgba(255,150,220,.45)'); hg.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = hg; g.beginPath(); g.arc(x, y, rr * 2.2, 0, 7); g.fill(); g.fillStyle = '#271D4C'; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - 8, y - 10, 6, 3.5, -.5, 0, 7); g.fill(); g.fillStyle = '#FFF3D6'; g.fillRect(x - 7, y - 6, 4, 10); g.fillRect(x + 3, y - 6, 4, 10); g.restore(); }
-    g.fillStyle = '#fff'; g.font = '700 22px Lexend, sans-serif'; g.textAlign = 'left'; g.fillText(`Niveau ${s.lv} · ${s.passed} / ${s.goal}`, 14, 32);
+    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '800 46px Lexend, sans-serif'; g.fillText(s.n, 18, 56);
+    g.font = '600 16px Lexend, sans-serif'; const beat = s.best && s.n > s.best; g.fillStyle = beat ? '#FFD36B' : 'rgba(255,255,255,.75)'; g.fillText(beat ? 'Record battu !' : s.best ? `Record : ${s.best}` : 'Premier vol', 20, 80);
+    g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(`Zone ${zone() + 1}`, W - 16, 30);
+    if (s.banner.t > 0) { const a = Math.max(0, Math.min(1, s.banner.t * 2, (3 - s.banner.t) * 4)); g.globalAlpha = a; g.font = '700 22px Lexend, sans-serif'; g.textAlign = 'center'; const tw = g.measureText(s.banner.txt).width + 36; g.fillStyle = s.banner.gold ? 'rgba(255,211,107,.95)' : 'rgba(255,255,255,.16)'; g.beginPath(); g.roundRect(W / 2 - tw / 2, H * .2 - 30, tw, 46, 23); g.fill(); g.fillStyle = s.banner.gold ? '#3A2600' : '#fff'; g.fillText(s.banner.txt, W / 2, H * .2); g.globalAlpha = 1; }
   }
   const hudE = () => hud(`<span>${hearts(R3.lives)}</span>`);
-  const loop = ts => { const dt = Math.min(.033, (ts - (last || ts)) / 1000); last = ts; step(dt); draw(); raf = requestAnimationFrame(loop); };
-  A.engo = d => { gOvOff(); start(+d.l || glv('envol')); };
-  return { mount() { s = null; last = 0; R3.pause = 1; $('#gst').innerHTML = '<div class="g-wrap tall"></div><div class="pad"><span class="sp"></span><button class="pb jump wide" id="bj">Voler</button><span class="sp"></span></div>'; cv = canvasIn($('.g-wrap'), W, H); g = cv.getContext('2d'); hudE(); cv.addEventListener('pointerdown', e => { e.preventDefault(); flap(); }); $('#bj').addEventListener('pointerdown', e => { e.preventDefault(); flap(); }); keys({ ' ': v => v && flap(), ArrowUp: v => v && flap() }); if (R3.lives <= 0 || RUN.w['envol:' + S.cur]) gate(); else lvStart('envol', '🪐', 'Syn s’envole', GMAP.envol.d, 'engo'); raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); } };
+  const loop = ts => { const dt = Math.min(.033, (ts - (last || ts)) / 1000); last = ts; idle += dt; step(dt); draw(dt); raf = requestAnimationFrame(loop); };
+  return {
+    sim: () => ({ s, W, SX, H, D: s ? D() : null, step, flap, start }),
+    mount() {
+      s = null; last = 0; R3.pause = 1; R3.lives = 3;
+      const st = $('#gst'); st.innerHTML = '<div class="g-wrap fly"></div><div class="pad fly-pad"><span class="sp"></span><button class="pb jump wide" id="bj">Voler</button><span class="sp"></span></div>';
+      cv = document.createElement('canvas'); cv.className = 'g-cv'; $('.g-wrap.fly').appendChild(cv); g = cv.getContext('2d'); fit();
+      if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(st); } else { addEventListener('resize', fit); leave.push(() => removeEventListener('resize', fit)); }
+      hudE(); st.addEventListener('pointerdown', e => { e.preventDefault(); flap(); }); keys({ ' ': v => v && flap(), ArrowUp: v => v && flap() });
+      if (RUN.w[key()] > Date.now()) { R3.waitUntil = RUN.w[key()]; livesGate(R3, start, 'envol', WMSG); } else intro();
+      raf = requestAnimationFrame(loop);
+    },
+    stop() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); ro = null; if (s && !s.fin && s.n > s.best) gRecord('envolr', s.n); }
+  };
 })();
 
 /* ---------- 14. La tour ---------- */
